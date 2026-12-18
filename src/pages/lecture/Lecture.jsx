@@ -25,7 +25,7 @@ const Lecture = () => {
   );
 
   const [freegoodsLectures] = useState(
-    Array.from({ length: 20 }, (_, index) => index + 87),
+    Array.from({ length: 46 }, (_, index) => index + 87),
   );
 
   return (
