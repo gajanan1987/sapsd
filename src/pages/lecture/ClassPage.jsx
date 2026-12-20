@@ -49,6 +49,11 @@ const ClassPage = () => {
     fileName = `./freegoods/Freegoods${number}.jsx`;
   }
 
+  if (category === "hana") {
+    const number = lectureNo?.replace("lect-", "");
+    fileName = `./hana/Hana${number}.jsx`;
+  }
+
   const loader = lectureComponents[fileName];
 
   if (!loader) {

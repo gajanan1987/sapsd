@@ -28,6 +28,10 @@ const Lecture = () => {
     Array.from({ length: 46 }, (_, index) => index + 87),
   );
 
+  const [hanaLectures] = useState(
+    Array.from({ length: 23 }, (_, index) => index + 1),
+  );
+
   return (
     <div>
       <div className="lecture-container">
@@ -128,6 +132,19 @@ const Lecture = () => {
             {freegoodsLectures.map((lectureNo) => (
               <li key={lectureNo}>
                 <NavLink className="btn btn-primary-hallow" to={`/lectures/freegoods/lect-${lectureNo}`}>
+                  Lecture {lectureNo}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h1>Hana Lectures</h1>
+          <ul>
+            {hanaLectures.map((lectureNo) => (
+              <li key={lectureNo}>
+                <NavLink className="btn btn-primary-hallow" to={`/lectures/hana/lect-${lectureNo}`}>
                   Lecture {lectureNo}
                 </NavLink>
               </li>
