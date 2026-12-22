@@ -11,7 +11,7 @@ const pricingLectures = import.meta.glob(
 
 const ClassPage = lazy(() => import("../pages/lecture/ClassPage"));
 
-const Lecture = lazy(() => import("../pages/lecture/Lecture"));
+// const Lecture = lazy(() => import("../pages/lecture/Lecture"));
 
 const Home = lazy(() => import("../pages/home/Home"));
 const AuthPage = lazy(() => import("../pages/auth/AuthPage"));
@@ -36,6 +36,11 @@ const CompDetailsPage = lazy(
 
 const ResetPassword = lazy(
   () => import("../pages/auth/components/ResetPassword"),
+);
+
+const Lecture = lazy(() =>
+  // import("../pages/lecture/LectureIndex"),
+  import("../pages/lecture/Lecture"),
 );
 
 const AppRoutes = () => {
