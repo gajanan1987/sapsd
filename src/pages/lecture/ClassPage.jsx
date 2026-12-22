@@ -56,7 +56,7 @@ const ClassPage = () => {
     // </Suspense>
 
     <>
-      <LectureNavigation />
+      {/* <LectureNavigation /> */}
 
       <Suspense key={fileName} fallback={<div>Loading lecture...</div>}>
         <LectureComponent />

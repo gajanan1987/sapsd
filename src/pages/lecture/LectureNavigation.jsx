@@ -54,7 +54,7 @@ const LectureNavigation = () => {
       <div className="lecture-navigation-actions">
         {previousLecture !== undefined && (
           <Link to={`${baseUrl}/lect-${previousLecture}`}>
-            ← Previous: {label} {previousLecture}
+            ← Prev: {label} {previousLecture}
           </Link>
         )}
 
