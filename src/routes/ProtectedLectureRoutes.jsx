@@ -15,30 +15,30 @@ const ProtectedLectureRoutes = () => {
     }
   }, [user, profileStatus, dispatch]);
 
-  // // 1. User is not logged in
-  // if (!user) {
-  //   return <Navigate to="/login" replace />;
-  // }
+  // 1. User is not logged in
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
 
-  // // 2. Profile is loading
-  // if (profileStatus === "idle" || profileStatus === "loading") {
-  //   return <div>Loading profile...</div>;
-  // }
+  // 2. Profile is loading
+  if (profileStatus === "idle" || profileStatus === "loading") {
+    return <div>Loading profile...</div>;
+  }
 
-  // // 3. Profile loading failed
-  // if (profileStatus === "failed") {
-  //   return <Navigate to="/" replace />;
-  // }
+  // 3. Profile loading failed
+  if (profileStatus === "failed") {
+    return <Navigate to="/" replace />;
+  }
 
-  // // 4. Get lectallow from profile table
-  // const lectallow = profile?.[0]?.lectallow;
+  // 4. Get lectallow from profile table
+  const lectallow = profile?.[0]?.lectallow;
 
-  // // 5. Lecture access denied
-  // if (lectallow !== true) {
-  //   console.log("❌ Lecture access denied");
+  // 5. Lecture access denied
+  if (lectallow !== true) {
+    console.log("❌ Lecture access denied");
 
-  //   return <Navigate to="/" replace />;
-  // }
+    return <Navigate to="/" replace />;
+  }
 
   // 6. Lecture access allowed
   return <Outlet />;

@@ -1,74 +1,63 @@
+
 import { useParams } from "react-router-dom";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import "../../style/Lect/CommonClass.scss";
 
-const lectureComponents = import.meta.glob("./**/*.jsx");
+// Import all lecture files
+const lectureFiles = import.meta.glob("./**/*.jsx");
+
+// Create lazy components only once
+const lectureComponents = Object.fromEntries(
+  Object.entries(lectureFiles).map(([path, loader]) => [
+    path,
+    lazy(loader),
+  ])
+);
+
+// Category and filename mapping
+const categoryConfig = {
+  demo: ["demo", "demo"],
+  enterprise: ["enterprise", "Enterprise"],
+  "customer-master": ["customer", "Customer"],
+  "material-master": ["material", "Material"],
+  "business-process": ["business", "Business"],
+  "sales-document": ["salesdoc", "SalesDocument"],
+  pricing: ["pricing", "Pricing"],
+  freegoods: ["freegoods", "Freegoods"],
+  hana: ["hana", "Hana"],
+  extra: ["extra", "Extra"],
+};
 
 const ClassPage = () => {
   const { category, lectureNo } = useParams();
 
-  let fileName = "";
+  // Scroll to top whenever the lecture changes
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [category, lectureNo]);
 
-  if (category === "demo") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./demo/demo${number}.jsx`;
-  }
+  const number = lectureNo?.replace("lect-", "");
+  const config = categoryConfig[category];
 
-  if (category === "enterprise") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./enterprise/Enterprise${number}.jsx`;
-  }
-
-  if (category === "customer-master") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./customer/Customer${number}.jsx`;
-  }
-
-  if (category === "material-master") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./material/Material${number}.jsx`;
-  }
-
-  if (category === "business-process") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./business/Business${number}.jsx`;
-  }
-
-  if (category === "sales-document") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./salesdoc/SalesDocument${number}.jsx`;
-  }
-
-  if (category === "pricing") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./pricing/Pricing${number}.jsx`;
-  }
-
-  if (category === "freegoods") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./freegoods/Freegoods${number}.jsx`;
-  }
-
-  if (category === "hana") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./hana/Hana${number}.jsx`;
-  }
-
-  if (category === "extra") {
-    const number = lectureNo?.replace("lect-", "");
-    fileName = `./extra/Extra${number}.jsx`;
-  }
-
-  const loader = lectureComponents[fileName];
-
-  if (!loader) {
+  if (!config || !number) {
     return <h1>Lecture Not Found</h1>;
   }
 
-  const LectureComponent = lazy(loader);
+  const [folder, prefix] = config;
+
+  const fileName = `./${folder}/${prefix}${number}.jsx`;
+
+  const LectureComponent = lectureComponents[fileName];
+
+  if (!LectureComponent) {
+    return <h1>Lecture Not Found</h1>;
+  }
 
   return (
-    <Suspense fallback={<div>Loading lecture...</div>}>
+    <Suspense
+      key={fileName}
+      fallback={<div>Loading lecture...</div>}
+    >
       <LectureComponent />
     </Suspense>
   );
