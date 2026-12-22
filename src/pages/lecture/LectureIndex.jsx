@@ -1,5 +1,4 @@
-
-import { useState, useMemo } from "react";
+import { Fragment, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 
 // Load all existing lectures
@@ -14,6 +13,7 @@ const files = import.meta.glob(
     "./pricing/*.jsx",
     "./freegoods/*.jsx",
     "./hana/*.jsx",
+    "./extra/*.jsx",
   ],
   {
     eager: true,
@@ -33,6 +33,7 @@ const categories = {
   pricing: ["Pricing", "pricing"],
   freegoods: ["Advanced SAP SD", "freegoods"],
   hana: ["S/4HANA", "hana"],
+  extra: ["Extra Topics", "extra"],
 };
 
 // Remove HTML tags
@@ -98,11 +99,9 @@ const lectureData = Object.entries(files)
   })
   .sort((a, b) => {
     const order = (item) =>
-      item.folder === "demo"
-        ? 0
-        : item.folder === "hana"
-          ? 2
-          : 1;
+      item.folder === "demo" ? 0 :
+        item.folder === "hana" ? 2 :
+          item.folder === "extra" ? 3 : 1;
 
     return order(a) - order(b) ||
       a.number - b.number;
@@ -203,30 +202,34 @@ const LectureIndex = () => {
       </p>
 
       {/* Lecture Table */}
-      <div className="index-table-wrapper">
 
-        <table className="index-table">
-          <thead>
-            <tr>
-              <th>Lecture No.</th>
-              <th>Category</th>
-              <th>Lecture Title</th>
-              <th>Topics Covered</th>
-              <th>T-Codes</th>
-              <th>Action</th>
-            </tr>
-          </thead>
+      <table className="index-table">
+        <thead>
+          <tr>
+            <th>Lecture No.</th>
+            <th>Category</th>
+            <th>Lecture Title</th>
+            <th>T-Codes</th>
+            <th>Action</th>
+          </tr>
+        </thead>
 
-          <tbody>
-            {filteredLectures.map((lecture) => (
-              <tr key={lecture.id}>
+        <tbody>
+          {filteredLectures.map((lecture) => (
+            <Fragment key={lecture.id}>
+
+              {/* Row 1 - Lecture Information */}
+              <tr className="lecture-main-row">
 
                 <td className="lecture-number">
                   {lecture.folder === "hana"
                     ? "HANA "
                     : lecture.folder === "demo"
                       ? "Demo "
-                      : "Lecture "}
+                      : lecture.folder === "extra"
+                        ? "Extra "
+                        : "Lecture "}
+
                   {lecture.number}
                 </td>
 
@@ -238,14 +241,6 @@ const LectureIndex = () => {
 
                 <td className="lecture-title">
                   {lecture.title}
-                </td>
-
-                <td>
-                  <ul>
-                    {lecture.topics.map((topic) => (
-                      <li key={topic}>{topic}</li>
-                    ))}
-                  </ul>
                 </td>
 
                 <td>
@@ -277,17 +272,39 @@ const LectureIndex = () => {
                 </td>
 
               </tr>
-            ))}
-          </tbody>
-        </table>
 
-        {!filteredLectures.length && (
-          <p className="empty-message">
-            No matching lectures found.
-          </p>
-        )}
+              {/* Row 2 - Topics Covered */}
+              {lecture.topics.length > 0 && (
+                <tr className="lecture-topics-row">
+                  <td colSpan={5}>
+                    <div className="topics-wrapper">
 
-      </div>
+                      <strong className="topics-label">
+                        Topics Covered:
+                      </strong>
+
+                      <div className="topics-list">
+                        {lecture.topics.map((topic, index) => (
+                          <span
+                            className="topic-badge"
+                            key={topic}
+                          >
+                            {index + 1}. {topic}
+                          </span>
+                        ))}
+                      </div>
+
+                    </div>
+                  </td>
+                </tr>
+              )}
+
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+
+
     </div>
   );
 };
@@ -296,6 +313,52 @@ export default LectureIndex;
 
 // CSS
 const styles = `
+
+.lecture-index .lecture-main-row td {
+  padding: 12px 16px;
+  vertical-align: middle;
+}
+
+.lecture-index .lecture-topics-row td {
+  padding: 10px 16px 14px;
+  background: #f8fafc;
+  border-bottom: 2px solid #dce4e9;
+}
+
+.lecture-index .topics-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.lecture-index .topics-label {
+  color: #146c62;
+  font-size: 13px;
+  white-space: nowrap;
+  padding-top: 5px;
+}
+
+.lecture-index .topics-list {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lecture-index .topic-badge {
+  display: inline-block;
+  background: #eef2f7;
+  color: #334155;
+  border: 1px solid #dce4e9;
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .lecture-index {
   padding: 24px;
   background: #f4f7f9;

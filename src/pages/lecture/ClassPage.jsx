@@ -1,6 +1,6 @@
-
 import { useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
+import LectureNavigation from "./LectureNavigation";
 import "../../style/Lect/CommonClass.scss";
 
 // Import all lecture files
@@ -8,10 +8,7 @@ const lectureFiles = import.meta.glob("./**/*.jsx");
 
 // Create lazy components only once
 const lectureComponents = Object.fromEntries(
-  Object.entries(lectureFiles).map(([path, loader]) => [
-    path,
-    lazy(loader),
-  ])
+  Object.entries(lectureFiles).map(([path, loader]) => [path, lazy(loader)]),
 );
 
 // Category and filename mapping
@@ -54,12 +51,19 @@ const ClassPage = () => {
   }
 
   return (
-    <Suspense
-      key={fileName}
-      fallback={<div>Loading lecture...</div>}
-    >
-      <LectureComponent />
-    </Suspense>
+    // <Suspense key={fileName} fallback={<div>Loading lecture...</div>}>
+    //   <LectureComponent />
+    // </Suspense>
+
+    <>
+      <LectureNavigation />
+
+      <Suspense key={fileName} fallback={<div>Loading lecture...</div>}>
+        <LectureComponent />
+      </Suspense>
+
+      <LectureNavigation />
+    </>
   );
 };
 

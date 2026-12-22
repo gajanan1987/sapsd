@@ -1,0 +1,54 @@
+.lecture-navigation {
+ max-width: 1080px;
+ margin: 16px auto;
+ padding: 12px 16px;
+
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ flex-wrap: wrap;
+ gap: 12px;
+
+ background: #ffffff;
+ border: 1px solid #dce4e9;
+ border-radius: 8px;
+
+ a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  background: #146c62;
+  color: #ffffff;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+   background: #0d554d;
+  }
+ }
+
+ .index-btn {
+  background: #eaf5f2;
+  color: #146c62;
+
+  &:hover {
+   background: #d4eae4;
+  }
+ }
+
+ .lecture-navigation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+ }
+
+ @media (max-width: 768px) {
+  justify-content: center;
+
+  a {
+   font-size: 12px;
+  }
+ }
+}
