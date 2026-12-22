@@ -39,8 +39,8 @@ const ResetPassword = lazy(
 );
 
 const Lecture = lazy(() =>
-  // import("../pages/lecture/LectureIndex"),
-  import("../pages/lecture/Lecture"),
+  import("../pages/lecture/LectureIndex"),
+  // import("../pages/lecture/Lecture"),
 );
 
 const AppRoutes = () => {
