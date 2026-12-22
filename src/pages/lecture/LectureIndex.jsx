@@ -19,7 +19,7 @@ const files = import.meta.glob(
     eager: true,
     query: "?raw",
     import: "default",
-  }
+  },
 );
 
 // Category name and existing route
@@ -47,64 +47,65 @@ const cleanText = (value = "") => {
 // Extract all lecture information
 const lectureData = Object.entries(files)
   .flatMap(([path, source]) => {
-    const match = path.match(
-      /^\.\/([^/]+)\/[^/]*?(\d+)\.jsx$/
-    );
+    const match = path.match(/^\.\/([^/]+)\/[^/]*?(\d+)\.jsx$/);
 
     if (!match) return [];
 
     const [, folder, number] = match;
 
-    const titleMatch = source.match(
-      /<h1\b[^>]*>([\s\S]*?)<\/h1>/i
-    );
+    const titleMatch = source.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
 
     const topics = [
       ...new Set(
-        [...source.matchAll(
-          /<h2\b[^>]*>([\s\S]*?)<\/h2>/gi
-        )]
+        [...source.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)]
           .map((item) => cleanText(item[1]))
           .filter(
             (topic) =>
               topic &&
               !/summary|quick recap|where we left off|key takeaways|important interview questions/i.test(
-                topic
-              )
-          )
+                topic,
+              ),
+          ),
       ),
     ];
 
     const tcodes = [
       ...new Set(
-        [...source.matchAll(
-          /<span[^>]*className=["']tcode["'][^>]*>([\s\S]*?)<\/span>/gi
-        )].map((item) => cleanText(item[1]))
+        [
+          ...source.matchAll(
+            /<span\b[^>]*className=["']tcode["'][^>]*>([^<]*)<\/span>/gi,
+          ),
+        ]
+          .map((item) => cleanText(item[1]).toUpperCase())
+          .filter((code) => /^[A-Z0-9/_-]{2,25}$/.test(code)),
       ),
     ];
 
-    return [{
-      id: `${folder}-${number}`,
-      folder,
-      number: Number(number),
-      category: categories[folder][0],
-      title: titleMatch
-        ? cleanText(titleMatch[1])
-        : "Coming Soon",
-      topics,
-      tcodes,
-      available: Boolean(titleMatch),
-      url: `/lectures/${categories[folder][1]}/lect-${number}`,
-    }];
+    return [
+      {
+        id: `${folder}-${number}`,
+        folder,
+        number: Number(number),
+        category: categories[folder][0],
+        title: titleMatch ? cleanText(titleMatch[1]) : "Coming Soon",
+        topics,
+        tcodes,
+        available: Boolean(titleMatch),
+        url: `/lectures/${categories[folder][1]}/lect-${number}`,
+      },
+    ];
   })
   .sort((a, b) => {
     const order = (item) =>
-      item.folder === "demo" ? 0 :
-        item.folder === "hana" ? 2 :
-          item.folder === "extra" ? 3 : 1;
+      item.folder === "demo"
+        ? 0
+        : item.folder === "hana"
+          ? 2
+          : item.folder === "extra"
+            ? 3
+            : 1;
 
-    return order(a) - order(b) ||
-      a.number - b.number;
+    return order(a) - order(b) || a.number - b.number;
   });
 
 const LectureIndex = () => {
@@ -126,8 +127,7 @@ const LectureIndex = () => {
         .toLowerCase();
 
       return (
-        (category === "All" ||
-          lecture.category === category) &&
+        (category === "All" || lecture.category === category) &&
         searchableText.includes(query)
       );
     });
@@ -148,21 +148,13 @@ const LectureIndex = () => {
 
         <div className="stat-card">
           <span>Available Lectures</span>
-          <h2>
-            {lectureData.filter(
-              (item) => item.available
-            ).length}
-          </h2>
+          <h2>{lectureData.filter((item) => item.available).length}</h2>
         </div>
 
         <div className="stat-card">
           <span>Total Topics</span>
           <h2>
-            {lectureData.reduce(
-              (total, item) =>
-                total + item.topics.length,
-              0
-            )}
+            {lectureData.reduce((total, item) => total + item.topics.length, 0)}
           </h2>
         </div>
       </div>
@@ -176,10 +168,7 @@ const LectureIndex = () => {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
+        <select value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="All">All Categories</option>
 
           {Object.values(categories).map(([name]) => (
@@ -189,122 +178,108 @@ const LectureIndex = () => {
           ))}
         </select>
 
-        <button onClick={() => {
-          setSearch("");
-          setCategory("All");
-        }}>
+        <button
+          onClick={() => {
+            setSearch("");
+            setCategory("All");
+          }}
+        >
           Reset
         </button>
       </div>
 
-      <p className="result-count">
-        {filteredLectures.length} lectures found
-      </p>
+      <p className="result-count">{filteredLectures.length} lectures found</p>
 
       {/* Lecture Table */}
 
-      <table className="index-table">
-        <thead>
-          <tr>
-            <th>Lecture No.</th>
-            <th>Category</th>
-            <th>Lecture Title</th>
-            <th>T-Codes</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+      <div className="index-table-wrapper">
+        <table className="index-table">
+          <thead>
+            <tr>
+              <th>Lecture No.</th>
+              <th>Lecture Title</th>
+              <th>T-Codes</th>
+              <th>Action</th>
+            </tr>
+          </thead>
 
-        <tbody>
-          {filteredLectures.map((lecture) => (
-            <Fragment key={lecture.id}>
+          <tbody>
+            {filteredLectures.map((lecture) => (
+              <Fragment key={lecture.id}>
+                <tr>
+                  <td colSpan={4} style={{ padding: 0, border: "none" }}>
+                    {/* Row 1 - Lecture Information */}
+                    <tr className="lecture-main-row">
+                      <td className="lecture-number">
+                        <p>
+                          {lecture.folder === "hana"
+                            ? "HANA "
+                            : lecture.folder === "demo"
+                              ? "Demo "
+                              : lecture.folder === "extra"
+                                ? "Extra "
+                                : "Lecture "}
 
-              {/* Row 1 - Lecture Information */}
-              <tr className="lecture-main-row">
+                          {lecture.number}
+                        </p>
+                      </td>
 
-                <td className="lecture-number">
-                  {lecture.folder === "hana"
-                    ? "HANA "
-                    : lecture.folder === "demo"
-                      ? "Demo "
-                      : lecture.folder === "extra"
-                        ? "Extra "
-                        : "Lecture "}
+                      <td className="lecture-title">
+                        <span className="category-badge">
+                          {lecture.category}
+                        </span>
+                        <p>{lecture.title}</p>
+                      </td>
 
-                  {lecture.number}
-                </td>
+                      <td>
+                        <div className="tcode-list">
+                          {lecture.tcodes.map((tcode) => (
+                            <span className="tcode-badge" key={tcode}>
+                              {tcode}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
 
-                <td>
-                  <span className="category-badge">
-                    {lecture.category}
-                  </span>
-                </td>
+                      <td>
+                        {lecture.available ? (
+                          <Link to={lecture.url} className="lecture-link">
+                            View Lecture →
+                          </Link>
+                        ) : (
+                          <span className="coming-soon">Coming Soon</span>
+                        )}
+                      </td>
+                    </tr>
 
-                <td className="lecture-title">
-                  {lecture.title}
-                </td>
+                    {/* Row 2 - Topics Covered */}
+                    {lecture.topics.length > 0 && (
+                      <tr className="lecture-topics-row">
+                        <td colSpan={4}>
+                          <div className="topics-wrapper">
+                            <strong className="topics-label">
+                              Topics Covered:
+                            </strong>
 
-                <td>
-                  <div className="tcode-list">
-                    {lecture.tcodes.map((tcode) => (
-                      <span
-                        className="tcode-badge"
-                        key={tcode}
-                      >
-                        {tcode}
-                      </span>
-                    ))}
-                  </div>
-                </td>
-
-                <td>
-                  {lecture.available ? (
-                    <Link
-                      to={lecture.url}
-                      className="lecture-link"
-                    >
-                      View Lecture →
-                    </Link>
-                  ) : (
-                    <span className="coming-soon">
-                      Coming Soon
-                    </span>
-                  )}
-                </td>
-
-              </tr>
-
-              {/* Row 2 - Topics Covered */}
-              {lecture.topics.length > 0 && (
-                <tr className="lecture-topics-row">
-                  <td colSpan={5}>
-                    <div className="topics-wrapper">
-
-                      <strong className="topics-label">
-                        Topics Covered:
-                      </strong>
-
-                      <div className="topics-list">
-                        {lecture.topics.map((topic, index) => (
-                          <span
-                            className="topic-badge"
-                            key={topic}
-                          >
-                            {index + 1}. {topic}
-                          </span>
-                        ))}
-                      </div>
-
-                    </div>
+                            <div className="topics-list">
+                              {lecture.topics.map((topic, index) => (
+                                <span className="topic-badge" key={topic}>
+                                  {/* {index + 1}. {topic} */}
+                                  {topic}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                   </td>
                 </tr>
-              )}
-
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
-
-
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };
@@ -539,5 +514,266 @@ const styles = `
   .lecture-index .index-stats {
     grid-template-columns: 1fr;
   }
+}
+  .lecture-index .index-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto !important;
+  background: #edf2f6;
+}
+
+/* Table Header */
+.lecture-index .index-table thead th {
+  background: #1e293b;
+  color: #ffffff;
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Main Lecture Row */
+.lecture-index .lecture-main-row td {
+  background: #ffffff;
+  padding: 14px 16px;
+  vertical-align: middle;
+
+  /* Separation between lectures */
+  // border-top: 10px solid #edf2f6;
+  border-bottom: 1px solid #dce4e9;
+}
+
+/* Highlight Lecture Number */
+.lecture-index .lecture-main-row .lecture-number {
+  // background: #146c62;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  min-width: 110px;
+  white-space: nowrap;
+}
+
+/* Lecture Title */
+.lecture-index .lecture-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.4;
+  min-width: 200px;
+}
+
+/* Category */
+.lecture-index .category-badge {
+  background: #e0ecff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+
+/* Topics Row */
+.lecture-index .lecture-topics-row td {
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-left: 6px solid #146c62;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+/* Topics Container */
+.lecture-index .topics-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Topics Heading */
+.lecture-index .topics-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #146c62;
+  padding: 0;
+}
+
+/* Horizontal Topics */
+.lecture-index .topics-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Individual Topic */
+.lecture-index .topic-badge {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #dce4e9;
+  border-radius: 5px;
+  padding: 4px 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* T-Code */
+.lecture-index .tcode-badge {
+  background: #dcfce7;
+  color: #166534;
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 8px;
+}
+
+/* View Lecture */
+.lecture-index .lecture-link {
+  background: #146c62;
+  color: #ffffff;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lecture-index .lecture-link:hover {
+  background: #0d554d;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .lecture-index {
+    padding: 10px;
+  }
+
+  .lecture-index .lecture-title {
+    font-size: 14px;
+    min-width: 160px;
+  }
+
+  .lecture-index .lecture-main-row .lecture-number {
+    font-size: 13px;
+    min-width: 90px;
+  }
+
+  .lecture-index .topic-badge {
+    font-size: 11px;
+  }
+}
+
+.lecture-index .index-table {
+  table-layout: fixed !important;
+  width: 100%;
+  min-width: 950px;
+}
+
+.lecture-index .index-table th:nth-child(1) {
+  width: 10%;
+}
+
+.lecture-index .index-table th:nth-child(2) {
+  // width: 13%;
+  width: 50%;
+}
+
+// .lecture-index .index-table th:nth-child(3) {
+//   width: 35%;
+// }
+
+.lecture-index .index-table th:nth-child(3) {
+  width: 25%;
+}
+
+.lecture-index .index-table th:nth-child(4) {
+  width: 12%;
+}
+
+.lecture-index .lecture-main-row td {
+  padding: 12px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.lecture-index .lecture-main-row .lecture-number {
+  // color: #146c62;
+  // background: #e6f3ef;
+  // font-size: 15px;
+  // text-align: center;
+}
+
+.lecture-index .lecture-main-row .lecture-number p {
+  color: #ffffff;
+  background: #146c62;
+  font-size: 15px;
+  text-align: center;
+  padding: 10px 3px;
+    border-radius: 10px;
+}
+
+.lecture-index .lecture-title {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+  .lecture-index .lecture-title p {
+  min-width: 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.lecture-index .tcode-badge {
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.lecture-index .lecture-topics-row td {
+  border-bottom: 3px solid #cbd5e1;
+}
+
+/* Lecture header */
+.lecture-index .lecture-main-row td {
+  background: #e5f3ef;
+  // border-top: 12px solid #edf2f6;
+  border-bottom: 1px solid #c5dcd6;
+  padding: 8px 15px;
+  vertical-align: middle;
+}
+
+/* Lecture number */
+.lecture-index .lecture-main-row .lecture-number {
+  // background: #146c62;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* Lecture title */
+.lecture-index .lecture-title {
+  color: #183b36;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+/* Topics row */
+.lecture-index .lecture-topics-row td {
+  background: #ffffff;
+  border-left: 6px solid #146c62;
+  border-bottom: 2px solid #c5dcd6;
+  padding: 12px 16px;
+}
+
+/* Topic badges */
+.lecture-index .topic-badge {
+  background: #f1f5f9;
+  border: 1px solid #dce4e9;
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+
+.lecture-index .topic-badge:hover {
+  background: #e5f3ef;
+  border-color: #99c9bb;
 }
 `;
