@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import LectureNavigation from "./LectureNavigation";
+import { isAdvancedLecturePath } from "./advancedLectureGroups";
 import "../../style/Lect/CommonClass.scss";
 
 // Import all lecture files
@@ -43,7 +44,11 @@ const ClassPage = () => {
 
   const [folder, prefix] = config;
 
-  const fileName = `./${folder}/${prefix}${number}.jsx`;
+  // Advanced lectures use sibling topic folders while retaining legacy URLs.
+  const fileName = Object.keys(lectureComponents).find(
+    (path) => (category === "freegoods" ? isAdvancedLecturePath(path) : path.startsWith(`./${folder}/`)) &&
+      path.endsWith(`/${prefix}${number}.jsx`),
+  );
 
   const LectureComponent = lectureComponents[fileName];
 

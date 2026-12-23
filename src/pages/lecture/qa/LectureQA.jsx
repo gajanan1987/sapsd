@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import mainLectureData from "./lectureQuestions.json";
 import extraClassData from "./extraClassQuestions.json";
 import "./LectureQA.scss";
+import { ADVANCED_CATEGORY, advancedLectureGroups, advancedModule, matchesLectureCategory } from "../advancedLectureGroups";
 
 const types = [
   ["technical", "Technical / configuration"],
@@ -12,8 +13,11 @@ const types = [
 const lectureData = [
   ...mainLectureData,
   ...extraClassData
-];
-const categories = [...new Set(lectureData.map(x => x.category))];
+].map(lesson => lesson.slug === "freegoods"
+  ? { ...lesson, category: advancedModule(lesson.number) }
+  : lesson);
+const categories = [...new Set(lectureData.map(x => x.slug === "freegoods"
+  ? ADVANCED_CATEGORY : x.category))];
 const total = lectureData.reduce((sum, x) => sum + x.questions.length, 0);
 const available = lectureData.filter(x => x.available).length;
 const qaUrl = (lesson) => "/lecture-qa/" + lesson.id;
@@ -38,8 +42,8 @@ function QuestionIndex() {
     const query = search.trim().toLowerCase();
     return lectureData.filter(lesson =>
       (showPending || lesson.available) &&
-      (category === "All" || lesson.category === category) &&
-      [label(lesson), lesson.title, lesson.category, ...lesson.tcodes,
+      matchesLectureCategory(category, lesson) &&
+      [label(lesson), lesson.title, lesson.category, lesson.slug === "freegoods" ? ADVANCED_CATEGORY : "", ...lesson.tcodes,
       ...lesson.questions.map(q => q.question + " " + q.answer)]
         .join(" ").toLowerCase().includes(query)
     );
@@ -62,7 +66,13 @@ function QuestionIndex() {
         <input type="search" aria-label="Search questions" placeholder="Search lecture, topic, question or T-code" value={search}
           onChange={e => { setSearch(e.target.value); setPage(1); }} />
         <select aria-label="Filter category" value={category} onChange={e => { setCategory(e.target.value); setPage(1); }}>
-          <option>All</option>{categories.map(c => <option key={c}>{c}</option>)}
+          <option>All</option>{categories.map(c => c === ADVANCED_CATEGORY ? (
+            <optgroup key={c} label={c}>
+              <option value={c}>All Advanced SAP SD</option>
+              {advancedLectureGroups.map(({ label }) =>
+                <option key={label} value={label}>{label}</option>)}
+            </optgroup>
+          ) : <option key={c}>{c}</option>)}
         </select>
         <label className="qa-checkbox"><input type="checkbox" checked={showPending} onChange={e => { setShowPending(e.target.checked); setPage(1); }} /> Include pending</label>
         <button onClick={() => { setSearch(""); setCategory("All"); setShowPending(false); setPage(1); }}>Reset</button>

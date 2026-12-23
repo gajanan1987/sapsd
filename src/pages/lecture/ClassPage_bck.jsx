@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { lazy, Suspense } from "react";
+import { isAdvancedLecturePath } from "./advancedLectureGroups";
 import "../../style/Lect/CommonClass.scss";
 
 const lectureComponents = import.meta.glob("./**/*.jsx");
@@ -46,7 +47,10 @@ const ClassPage = () => {
 
   if (category === "freegoods") {
     const number = lectureNo?.replace("lect-", "");
-    fileName = `./freegoods/Freegoods${number}.jsx`;
+    fileName = Object.keys(lectureComponents).find(
+      (path) => isAdvancedLecturePath(path) &&
+        path.endsWith(`/Freegoods${number}.jsx`),
+    );
   }
 
   if (category === "hana") {

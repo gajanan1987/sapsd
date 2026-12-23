@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./qa/LectureQA.scss";
+import { advancedLectureGroups, advancedModule, matchesLectureCategory, isAdvancedLecturePath } from "./advancedLectureGroups";
 
 const categories = {
   demo: ["Demo", "demo", "Demo", 0],
@@ -17,12 +18,7 @@ const categories = {
 };
 
 const files = import.meta.glob(
-  [
-    "./demo/*.jsx", "./enterprise/*.jsx", "./customer/*.jsx",
-    "./material/*.jsx", "./business/*.jsx", "./salesdoc/*.jsx",
-    "./pricing/*.jsx", "./freegoods/*.jsx", "./hana/*.jsx",
-    "./extra/*.jsx", "./extraclass/*.jsx",
-  ],
+  ["./*/*.jsx", "./freegoods/**/*.jsx"],
   { eager: true, query: "?raw", import: "default" },
 );
 
@@ -50,15 +46,16 @@ const unique = (values) => [...new Set(values)];
 
 const lectureData = Object.entries(files)
   .flatMap(([path, source]) => {
-    const match = path.match(/^\.\/([^/]+)\/[^/]*?(\d+)\.jsx$/);
+    const match = path.match(/^\.\/([^/]+)\/(?:[^/]+\/)*[^/]*?(\d+)\.jsx$/);
     if (!match) return [];
 
     const [, folder, rawNumber] = match;
-    const config = categories[folder];
+    const config = isAdvancedLecturePath(path) ? categories.freegoods : categories[folder];
     if (!config) return [];
 
-    const [category, slug, prefix, order] = config;
+    const [baseCategory, slug, prefix, order] = config;
     const number = Number(rawNumber);
+    const category = slug === "freegoods" ? advancedModule(number) : baseCategory;
     const heading = source.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
     const title = heading ? cleanText(heading[1]) : "";
     const topics = unique(
@@ -79,7 +76,7 @@ const lectureData = Object.entries(files)
     return [{
       id,
       label: `${prefix} ${number}`,
-      number, category, order, topics, tcodes,
+      number, category, slug, order, topics, tcodes,
       title: title || "Coming Soon",
       available: Boolean(title),
       url: `/lectures/${id}`,
@@ -103,8 +100,8 @@ export default function LectureIndex() {
     const query = search.trim().toLowerCase();
     return lectureData.filter((item) =>
       (showPending || item.available) &&
-      (category === "All" || item.category === category) &&
-      [item.label, item.category, item.title, ...item.topics, ...item.tcodes]
+      matchesLectureCategory(category, item) &&
+      [item.label, item.category, item.slug === "freegoods" ? "Advanced SAP SD" : "", item.title, ...item.topics, ...item.tcodes]
         .join(" ").toLowerCase().includes(query),
     );
   }, [search, category, showPending]);
@@ -151,9 +148,15 @@ export default function LectureIndex() {
           onChange={(e) => { setCategory(e.target.value); setPage(1); }}
         >
           <option value="All">All Categories</option>
-          {Object.values(categories).map(([name]) => (
-            <option key={name} value={name}>{name}</option>
-          ))}
+          {Object.entries(categories).map(([folder, [name]]) =>
+            folder === "freegoods" ? (
+              <optgroup key={folder} label={name}>
+                <option value={name}>All Advanced SAP SD</option>
+                {advancedLectureGroups.map(({ label }) =>
+                  <option key={label} value={label}>{label}</option>)}
+              </optgroup>
+            ) : <option key={name} value={name}>{name}</option>
+          )}
         </select>
         <label className="qa-checkbox">
           <input type="checkbox" checked={showPending}

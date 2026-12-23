@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import "./LectureNavigation.scss";
+import { isAdvancedLecturePath } from "./advancedLectureGroups";
 
-const lectureFiles = import.meta.glob("./*/*.jsx");
+const lectureFiles = import.meta.glob("./**/*.jsx");
 
 const categoryConfig = {
   demo: ["demo", "Demo"],
@@ -31,7 +32,9 @@ const LectureNavigation = () => {
   const lectureNumbers = [
     ...new Set(
       Object.keys(lectureFiles)
-        .filter((file) => file.startsWith(`./${folder}/`))
+        .filter((file) => category === "freegoods"
+          ? isAdvancedLecturePath(file)
+          : file.startsWith(`./${folder}/`))
         .map((file) => Number(file.match(/(\d+)\.jsx$/)?.[1]))
         .filter(Number.isInteger),
     ),

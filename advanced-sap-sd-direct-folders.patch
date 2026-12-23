@@ -1,0 +1,556 @@
+diff --git a/src/pages/lecture/ClassPage.jsx b/src/pages/lecture/ClassPage.jsx
+index 333cc0e..6ec9907 100644
+--- a/src/pages/lecture/ClassPage.jsx
++++ b/src/pages/lecture/ClassPage.jsx
+@@ -1,6 +1,7 @@
+ import { useParams } from "react-router-dom";
+ import { lazy, Suspense, useEffect } from "react";
+ import LectureNavigation from "./LectureNavigation";
++import { isAdvancedLecturePath } from "./advancedLectureGroups";
+ import "../../style/Lect/CommonClass.scss";
+ 
+ // Import all lecture files
+@@ -43,7 +44,11 @@ const ClassPage = () => {
+ 
+   const [folder, prefix] = config;
+ 
+-  const fileName = `./${folder}/${prefix}${number}.jsx`;
++  // Advanced lectures use sibling topic folders while retaining legacy URLs.
++  const fileName = Object.keys(lectureComponents).find(
++    (path) => (category === "freegoods" ? isAdvancedLecturePath(path) : path.startsWith(`./${folder}/`)) &&
++      path.endsWith(`/${prefix}${number}.jsx`),
++  );
+ 
+   const LectureComponent = lectureComponents[fileName];
+ 
+diff --git a/src/pages/lecture/ClassPage_bck.jsx b/src/pages/lecture/ClassPage_bck.jsx
+index 71d385f..a39e2ed 100644
+--- a/src/pages/lecture/ClassPage_bck.jsx
++++ b/src/pages/lecture/ClassPage_bck.jsx
+@@ -1,5 +1,6 @@
+ import { useParams } from "react-router-dom";
+ import { lazy, Suspense } from "react";
++import { isAdvancedLecturePath } from "./advancedLectureGroups";
+ import "../../style/Lect/CommonClass.scss";
+ 
+ const lectureComponents = import.meta.glob("./**/*.jsx");
+@@ -46,7 +47,10 @@ const ClassPage = () => {
+ 
+   if (category === "freegoods") {
+     const number = lectureNo?.replace("lect-", "");
+-    fileName = `./freegoods/Freegoods${number}.jsx`;
++    fileName = Object.keys(lectureComponents).find(
++      (path) => isAdvancedLecturePath(path) &&
++        path.endsWith(`/Freegoods${number}.jsx`),
++    );
+   }
+ 
+   if (category === "hana") {
+diff --git a/src/pages/lecture/LectureIndex.jsx b/src/pages/lecture/LectureIndex.jsx
+index 20c4ef6..819d73d 100644
+--- a/src/pages/lecture/LectureIndex.jsx
++++ b/src/pages/lecture/LectureIndex.jsx
+@@ -1,6 +1,7 @@
+ import { useMemo, useState } from "react";
+ import { Link } from "react-router-dom";
+ import "./qa/LectureQA.scss";
++import { advancedLectureGroups, advancedModule, matchesLectureCategory, isAdvancedLecturePath } from "./advancedLectureGroups";
+ 
+ const categories = {
+   demo: ["Demo", "demo", "Demo", 0],
+@@ -17,12 +18,7 @@ const categories = {
+ };
+ 
+ const files = import.meta.glob(
+-  [
+-    "./demo/*.jsx", "./enterprise/*.jsx", "./customer/*.jsx",
+-    "./material/*.jsx", "./business/*.jsx", "./salesdoc/*.jsx",
+-    "./pricing/*.jsx", "./freegoods/*.jsx", "./hana/*.jsx",
+-    "./extra/*.jsx", "./extraclass/*.jsx",
+-  ],
++  ["./*/*.jsx", "./freegoods/**/*.jsx"],
+   { eager: true, query: "?raw", import: "default" },
+ );
+ 
+@@ -50,15 +46,16 @@ const unique = (values) => [...new Set(values)];
+ 
+ const lectureData = Object.entries(files)
+   .flatMap(([path, source]) => {
+-    const match = path.match(/^\.\/([^/]+)\/[^/]*?(\d+)\.jsx$/);
++    const match = path.match(/^\.\/([^/]+)\/(?:[^/]+\/)*[^/]*?(\d+)\.jsx$/);
+     if (!match) return [];
+ 
+     const [, folder, rawNumber] = match;
+-    const config = categories[folder];
++    const config = isAdvancedLecturePath(path) ? categories.freegoods : categories[folder];
+     if (!config) return [];
+ 
+-    const [category, slug, prefix, order] = config;
++    const [baseCategory, slug, prefix, order] = config;
+     const number = Number(rawNumber);
++    const category = slug === "freegoods" ? advancedModule(number) : baseCategory;
+     const heading = source.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+     const title = heading ? cleanText(heading[1]) : "";
+     const topics = unique(
+@@ -79,7 +76,7 @@ const lectureData = Object.entries(files)
+     return [{
+       id,
+       label: `${prefix} ${number}`,
+-      number, category, order, topics, tcodes,
++      number, category, slug, order, topics, tcodes,
+       title: title || "Coming Soon",
+       available: Boolean(title),
+       url: `/lectures/${id}`,
+@@ -103,8 +100,8 @@ export default function LectureIndex() {
+     const query = search.trim().toLowerCase();
+     return lectureData.filter((item) =>
+       (showPending || item.available) &&
+-      (category === "All" || item.category === category) &&
+-      [item.label, item.category, item.title, ...item.topics, ...item.tcodes]
++      matchesLectureCategory(category, item) &&
++      [item.label, item.category, item.slug === "freegoods" ? "Advanced SAP SD" : "", item.title, ...item.topics, ...item.tcodes]
+         .join(" ").toLowerCase().includes(query),
+     );
+   }, [search, category, showPending]);
+@@ -151,9 +148,15 @@ export default function LectureIndex() {
+           onChange={(e) => { setCategory(e.target.value); setPage(1); }}
+         >
+           <option value="All">All Categories</option>
+-          {Object.values(categories).map(([name]) => (
+-            <option key={name} value={name}>{name}</option>
+-          ))}
++          {Object.entries(categories).map(([folder, [name]]) =>
++            folder === "freegoods" ? (
++              <optgroup key={folder} label={name}>
++                <option value={name}>All Advanced SAP SD</option>
++                {advancedLectureGroups.map(({ label }) =>
++                  <option key={label} value={label}>{label}</option>)}
++              </optgroup>
++            ) : <option key={name} value={name}>{name}</option>
++          )}
+         </select>
+         <label className="qa-checkbox">
+           <input type="checkbox" checked={showPending}
+diff --git a/src/pages/lecture/LectureNavigation.jsx b/src/pages/lecture/LectureNavigation.jsx
+index 333ddf2..bcbd6c7 100644
+--- a/src/pages/lecture/LectureNavigation.jsx
++++ b/src/pages/lecture/LectureNavigation.jsx
+@@ -1,7 +1,8 @@
+ import { Link, useParams } from "react-router-dom";
+ import "./LectureNavigation.scss";
++import { isAdvancedLecturePath } from "./advancedLectureGroups";
+ 
+-const lectureFiles = import.meta.glob("./*/*.jsx");
++const lectureFiles = import.meta.glob("./**/*.jsx");
+ 
+ const categoryConfig = {
+   demo: ["demo", "Demo"],
+@@ -31,7 +32,9 @@ const LectureNavigation = () => {
+   const lectureNumbers = [
+     ...new Set(
+       Object.keys(lectureFiles)
+-        .filter((file) => file.startsWith(`./${folder}/`))
++        .filter((file) => category === "freegoods"
++          ? isAdvancedLecturePath(file)
++          : file.startsWith(`./${folder}/`))
+         .map((file) => Number(file.match(/(\d+)\.jsx$/)?.[1]))
+         .filter(Number.isInteger),
+     ),
+diff --git a/src/pages/lecture/advancedLectureGroups.js b/src/pages/lecture/advancedLectureGroups.js
+new file mode 100644
+index 0000000..37a5cf0
+--- /dev/null
++++ b/src/pages/lecture/advancedLectureGroups.js
+@@ -0,0 +1,156 @@
++// Single source of truth for Advanced SAP SD modules.
++export const ADVANCED_CATEGORY = "Advanced SAP SD";
++export const advancedLectureGroups = [
++  {
++    "folder": "free-goods",
++    "label": "Free Goods",
++    "numbers": [
++      87,
++      88,
++      89
++    ]
++  },
++  {
++    "folder": "material-determination",
++    "label": "Material Determination",
++    "numbers": [
++      90
++    ]
++  },
++  {
++    "folder": "revenue-account-determination",
++    "label": "Revenue Account Determination",
++    "numbers": [
++      91,
++      92
++    ]
++  },
++  {
++    "folder": "delivery-scheduling",
++    "label": "Delivery Scheduling",
++    "numbers": [
++      93,
++      94
++    ]
++  },
++  {
++    "folder": "transfer-of-requirements",
++    "label": "Transfer of Requirements",
++    "numbers": [
++      95,
++      96
++    ]
++  },
++  {
++    "folder": "availability-check",
++    "label": "Availability Check (ATP)",
++    "numbers": [
++      97,
++      98,
++      99,
++      100
++    ]
++  },
++  {
++    "folder": "output-determination",
++    "label": "Output Determination",
++    "numbers": [
++      101,
++      102,
++      103,
++      104
++    ]
++  },
++  {
++    "folder": "credit-management",
++    "label": "Credit Management",
++    "numbers": [
++      105,
++      106,
++      107,
++      108,
++      109
++    ]
++  },
++  {
++    "folder": "copy-control",
++    "label": "Copy Control",
++    "numbers": [
++      110,
++      111,
++      112,
++      113
++    ]
++  },
++  {
++    "folder": "third-party",
++    "label": "Third-Party Sales",
++    "numbers": [
++      114,
++      115,
++      116,
++      117
++    ]
++  },
++  {
++    "folder": "individual-purchase-order",
++    "label": "Individual Purchase Order (IPO)",
++    "numbers": [
++      118,
++      119
++    ]
++  },
++  {
++    "folder": "mto-sto-intercompany",
++    "label": "MTO, STO & Intercompany Sales",
++    "numbers": [
++      120,
++      121,
++      122,
++      123,
++      124
++    ]
++  },
++  {
++    "folder": "consignment",
++    "label": "Consignment & STO Revision",
++    "numbers": [
++      125
++    ]
++  },
++  {
++    "folder": "ale-idoc-edi",
++    "label": "ALE, IDoc & EDI",
++    "numbers": [
++      126,
++      127,
++      129,
++      130,
++      131
++    ]
++  },
++  {
++    "folder": "asap-methodology",
++    "label": "ASAP Methodology & Support",
++    "numbers": [
++      128,
++      132
++    ]
++  }
++];
++
++export const advancedModule = (number) =>
++  advancedLectureGroups.find((group) => group.numbers.includes(Number(number)))?.label
++  ?? ADVANCED_CATEGORY;
++
++export const matchesLectureCategory = (selection, lesson) =>
++  selection === "All" || selection === lesson.category ||
++  (selection === ADVANCED_CATEGORY && lesson.slug === "freegoods");
++
++// Legacy routes keep the "freegoods" slug, regardless of physical folder.
++export const isAdvancedLectureFolder = (folder) =>
++  folder === "freegoods" || advancedLectureGroups.some(group => group.folder === folder);
++
++export const isAdvancedLecturePath = (path) =>
++  isAdvancedLectureFolder(path.split("/")[1]) &&
++  /\/Freegoods\d+\.jsx$/.test(path);
+diff --git a/src/pages/lecture/freegoods/Freegoods126.jsx b/src/pages/lecture/ale-idoc-edi/Freegoods126.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods126.jsx
+rename to src/pages/lecture/ale-idoc-edi/Freegoods126.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods127.jsx b/src/pages/lecture/ale-idoc-edi/Freegoods127.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods127.jsx
+rename to src/pages/lecture/ale-idoc-edi/Freegoods127.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods129.jsx b/src/pages/lecture/ale-idoc-edi/Freegoods129.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods129.jsx
+rename to src/pages/lecture/ale-idoc-edi/Freegoods129.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods130.jsx b/src/pages/lecture/ale-idoc-edi/Freegoods130.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods130.jsx
+rename to src/pages/lecture/ale-idoc-edi/Freegoods130.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods131.jsx b/src/pages/lecture/ale-idoc-edi/Freegoods131.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods131.jsx
+rename to src/pages/lecture/ale-idoc-edi/Freegoods131.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods128.jsx b/src/pages/lecture/asap-methodology/Freegoods128.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods128.jsx
+rename to src/pages/lecture/asap-methodology/Freegoods128.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods132.jsx b/src/pages/lecture/asap-methodology/Freegoods132.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods132.jsx
+rename to src/pages/lecture/asap-methodology/Freegoods132.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods100.jsx b/src/pages/lecture/availability-check/Freegoods100.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods100.jsx
+rename to src/pages/lecture/availability-check/Freegoods100.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods97.jsx b/src/pages/lecture/availability-check/Freegoods97.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods97.jsx
+rename to src/pages/lecture/availability-check/Freegoods97.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods98.jsx b/src/pages/lecture/availability-check/Freegoods98.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods98.jsx
+rename to src/pages/lecture/availability-check/Freegoods98.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods99.jsx b/src/pages/lecture/availability-check/Freegoods99.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods99.jsx
+rename to src/pages/lecture/availability-check/Freegoods99.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods125.jsx b/src/pages/lecture/consignment/Freegoods125.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods125.jsx
+rename to src/pages/lecture/consignment/Freegoods125.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods110.jsx b/src/pages/lecture/copy-control/Freegoods110.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods110.jsx
+rename to src/pages/lecture/copy-control/Freegoods110.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods111.jsx b/src/pages/lecture/copy-control/Freegoods111.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods111.jsx
+rename to src/pages/lecture/copy-control/Freegoods111.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods112.jsx b/src/pages/lecture/copy-control/Freegoods112.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods112.jsx
+rename to src/pages/lecture/copy-control/Freegoods112.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods113.jsx b/src/pages/lecture/copy-control/Freegoods113.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods113.jsx
+rename to src/pages/lecture/copy-control/Freegoods113.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods105.jsx b/src/pages/lecture/credit-management/Freegoods105.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods105.jsx
+rename to src/pages/lecture/credit-management/Freegoods105.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods106.jsx b/src/pages/lecture/credit-management/Freegoods106.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods106.jsx
+rename to src/pages/lecture/credit-management/Freegoods106.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods107.jsx b/src/pages/lecture/credit-management/Freegoods107.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods107.jsx
+rename to src/pages/lecture/credit-management/Freegoods107.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods108.jsx b/src/pages/lecture/credit-management/Freegoods108.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods108.jsx
+rename to src/pages/lecture/credit-management/Freegoods108.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods109.jsx b/src/pages/lecture/credit-management/Freegoods109.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods109.jsx
+rename to src/pages/lecture/credit-management/Freegoods109.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods93.jsx b/src/pages/lecture/delivery-scheduling/Freegoods93.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods93.jsx
+rename to src/pages/lecture/delivery-scheduling/Freegoods93.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods94.jsx b/src/pages/lecture/delivery-scheduling/Freegoods94.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods94.jsx
+rename to src/pages/lecture/delivery-scheduling/Freegoods94.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods87.jsx b/src/pages/lecture/free-goods/Freegoods87.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods87.jsx
+rename to src/pages/lecture/free-goods/Freegoods87.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods88.jsx b/src/pages/lecture/free-goods/Freegoods88.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods88.jsx
+rename to src/pages/lecture/free-goods/Freegoods88.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods89.jsx b/src/pages/lecture/free-goods/Freegoods89.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods89.jsx
+rename to src/pages/lecture/free-goods/Freegoods89.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods118.jsx b/src/pages/lecture/individual-purchase-order/Freegoods118.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods118.jsx
+rename to src/pages/lecture/individual-purchase-order/Freegoods118.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods119.jsx b/src/pages/lecture/individual-purchase-order/Freegoods119.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods119.jsx
+rename to src/pages/lecture/individual-purchase-order/Freegoods119.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods90.jsx b/src/pages/lecture/material-determination/Freegoods90.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods90.jsx
+rename to src/pages/lecture/material-determination/Freegoods90.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods120.jsx b/src/pages/lecture/mto-sto-intercompany/Freegoods120.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods120.jsx
+rename to src/pages/lecture/mto-sto-intercompany/Freegoods120.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods121.jsx b/src/pages/lecture/mto-sto-intercompany/Freegoods121.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods121.jsx
+rename to src/pages/lecture/mto-sto-intercompany/Freegoods121.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods122.jsx b/src/pages/lecture/mto-sto-intercompany/Freegoods122.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods122.jsx
+rename to src/pages/lecture/mto-sto-intercompany/Freegoods122.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods123.jsx b/src/pages/lecture/mto-sto-intercompany/Freegoods123.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods123.jsx
+rename to src/pages/lecture/mto-sto-intercompany/Freegoods123.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods124.jsx b/src/pages/lecture/mto-sto-intercompany/Freegoods124.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods124.jsx
+rename to src/pages/lecture/mto-sto-intercompany/Freegoods124.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods101.jsx b/src/pages/lecture/output-determination/Freegoods101.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods101.jsx
+rename to src/pages/lecture/output-determination/Freegoods101.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods102.jsx b/src/pages/lecture/output-determination/Freegoods102.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods102.jsx
+rename to src/pages/lecture/output-determination/Freegoods102.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods103.jsx b/src/pages/lecture/output-determination/Freegoods103.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods103.jsx
+rename to src/pages/lecture/output-determination/Freegoods103.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods104.jsx b/src/pages/lecture/output-determination/Freegoods104.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods104.jsx
+rename to src/pages/lecture/output-determination/Freegoods104.jsx
+diff --git a/src/pages/lecture/qa/LectureQA.jsx b/src/pages/lecture/qa/LectureQA.jsx
+index 3da3518..a41e90f 100644
+--- a/src/pages/lecture/qa/LectureQA.jsx
++++ b/src/pages/lecture/qa/LectureQA.jsx
+@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
+ import mainLectureData from "./lectureQuestions.json";
+ import extraClassData from "./extraClassQuestions.json";
+ import "./LectureQA.scss";
++import { ADVANCED_CATEGORY, advancedLectureGroups, advancedModule, matchesLectureCategory } from "../advancedLectureGroups";
+ 
+ const types = [
+   ["technical", "Technical / configuration"],
+@@ -12,8 +13,11 @@ const types = [
+ const lectureData = [
+   ...mainLectureData,
+   ...extraClassData
+-];
+-const categories = [...new Set(lectureData.map(x => x.category))];
++].map(lesson => lesson.slug === "freegoods"
++  ? { ...lesson, category: advancedModule(lesson.number) }
++  : lesson);
++const categories = [...new Set(lectureData.map(x => x.slug === "freegoods"
++  ? ADVANCED_CATEGORY : x.category))];
+ const total = lectureData.reduce((sum, x) => sum + x.questions.length, 0);
+ const available = lectureData.filter(x => x.available).length;
+ const qaUrl = (lesson) => "/lecture-qa/" + lesson.id;
+@@ -38,8 +42,8 @@ function QuestionIndex() {
+     const query = search.trim().toLowerCase();
+     return lectureData.filter(lesson =>
+       (showPending || lesson.available) &&
+-      (category === "All" || lesson.category === category) &&
+-      [label(lesson), lesson.title, lesson.category, ...lesson.tcodes,
++      matchesLectureCategory(category, lesson) &&
++      [label(lesson), lesson.title, lesson.category, lesson.slug === "freegoods" ? ADVANCED_CATEGORY : "", ...lesson.tcodes,
+       ...lesson.questions.map(q => q.question + " " + q.answer)]
+         .join(" ").toLowerCase().includes(query)
+     );
+@@ -62,7 +66,13 @@ function QuestionIndex() {
+         <input type="search" aria-label="Search questions" placeholder="Search lecture, topic, question or T-code" value={search}
+           onChange={e => { setSearch(e.target.value); setPage(1); }} />
+         <select aria-label="Filter category" value={category} onChange={e => { setCategory(e.target.value); setPage(1); }}>
+-          <option>All</option>{categories.map(c => <option key={c}>{c}</option>)}
++          <option>All</option>{categories.map(c => c === ADVANCED_CATEGORY ? (
++            <optgroup key={c} label={c}>
++              <option value={c}>All Advanced SAP SD</option>
++              {advancedLectureGroups.map(({ label }) =>
++                <option key={label} value={label}>{label}</option>)}
++            </optgroup>
++          ) : <option key={c}>{c}</option>)}
+         </select>
+         <label className="qa-checkbox"><input type="checkbox" checked={showPending} onChange={e => { setShowPending(e.target.checked); setPage(1); }} /> Include pending</label>
+         <button onClick={() => { setSearch(""); setCategory("All"); setShowPending(false); setPage(1); }}>Reset</button>
+diff --git a/src/pages/lecture/freegoods/Freegoods91.jsx b/src/pages/lecture/revenue-account-determination/Freegoods91.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods91.jsx
+rename to src/pages/lecture/revenue-account-determination/Freegoods91.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods92.jsx b/src/pages/lecture/revenue-account-determination/Freegoods92.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods92.jsx
+rename to src/pages/lecture/revenue-account-determination/Freegoods92.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods114.jsx b/src/pages/lecture/third-party/Freegoods114.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods114.jsx
+rename to src/pages/lecture/third-party/Freegoods114.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods115.jsx b/src/pages/lecture/third-party/Freegoods115.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods115.jsx
+rename to src/pages/lecture/third-party/Freegoods115.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods116.jsx b/src/pages/lecture/third-party/Freegoods116.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods116.jsx
+rename to src/pages/lecture/third-party/Freegoods116.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods117.jsx b/src/pages/lecture/third-party/Freegoods117.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods117.jsx
+rename to src/pages/lecture/third-party/Freegoods117.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods95.jsx b/src/pages/lecture/transfer-of-requirements/Freegoods95.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods95.jsx
+rename to src/pages/lecture/transfer-of-requirements/Freegoods95.jsx
+diff --git a/src/pages/lecture/freegoods/Freegoods96.jsx b/src/pages/lecture/transfer-of-requirements/Freegoods96.jsx
+similarity index 100%
+rename from src/pages/lecture/freegoods/Freegoods96.jsx
+rename to src/pages/lecture/transfer-of-requirements/Freegoods96.jsx
