@@ -65,6 +65,14 @@ const Header = () => {
               </NavLink>
             </li>
             <li>
+              <NavLink
+                to="/lecture-reference"
+                onClick={() => setNav(false)}
+              >
+                T-Codes & Paths
+              </NavLink>
+            </li>
+            <li>
               <NavLink to="/account" onClick={() => setNav(false)}>
                 Account
               </NavLink>

@@ -47,6 +47,10 @@ const LectureQA = lazy(() =>
   import("../pages/lecture/qa/LectureQA")
 );
 
+const LectureReference = lazy(() =>
+  import("../pages/lecture/reference/LectureReference")
+);
+
 const AppRoutes = () => {
   return (
     <Suspense fallback="Loading.....">
@@ -90,6 +94,10 @@ const AppRoutes = () => {
           <Route
             path="/lecture-qa/:category/:lectureNo"
             element={<LectureQA />}
+          />
+          <Route
+            path="/lecture-reference"
+            element={<LectureReference />}
           />
         </Route>
       </Routes>
