@@ -14,6 +14,7 @@ const files = import.meta.glob(
     "./freegoods/*.jsx",
     "./hana/*.jsx",
     "./extra/*.jsx",
+    "./extraclass/*.jsx",
   ],
   {
     eager: true,
@@ -34,6 +35,7 @@ const categories = {
   freegoods: ["Advanced SAP SD", "freegoods"],
   hana: ["S/4HANA", "hana"],
   extra: ["Extra Topics", "extra"],
+  extraclass: ["Extra Classes", "extraclass"],
 };
 
 // Remove HTML tags
@@ -137,7 +139,13 @@ const LectureIndex = () => {
     <div className="lecture-index">
       <style>{styles}</style>
 
-      <h1>SAP SD Lecture Index</h1>
+      <div className="lecture-index-header">
+        <h1>SAP SD Lecture Index</h1>
+
+        <Link to="/lecture-qa" className="lecture-link">
+          Questions & Answers →
+        </Link>
+      </div>
 
       {/* Dashboard */}
       <div className="index-stats">
@@ -243,9 +251,24 @@ const LectureIndex = () => {
 
                       <td>
                         {lecture.available ? (
-                          <Link to={lecture.url} className="lecture-link">
-                            View Lecture →
-                          </Link>
+                          <div className="lecture-actions">
+                            <Link
+                              to={lecture.url}
+                              className="lecture-link"
+                            >
+                              View Lecture →
+                            </Link>
+
+                            <Link
+                              to={lecture.url.replace(
+                                "/lectures/",
+                                "/lecture-qa/"
+                              )}
+                              className="lecture-qa-link"
+                            >
+                              Q & A →
+                            </Link>
+                          </div>
                         ) : (
                           <span className="coming-soon">Coming Soon</span>
                         )}
@@ -775,5 +798,38 @@ const styles = `
 .lecture-index .topic-badge:hover {
   background: #e5f3ef;
   border-color: #99c9bb;
+}
+  .lecture-index-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+  .lecture-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.lecture-qa-link {
+  display: inline-block;
+  padding: 10px 14px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+  text-decoration: none;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.lecture-qa-link:hover {
+  background: #1d4ed8;
+  color: #ffffff;
 }
 `;

@@ -43,6 +43,10 @@ const Lecture = lazy(() =>
   // import("../pages/lecture/Lecture"),
 );
 
+const LectureQA = lazy(() =>
+  import("../pages/lecture/qa/LectureQA")
+);
+
 const AppRoutes = () => {
   return (
     <Suspense fallback="Loading.....">
@@ -70,6 +74,11 @@ const AppRoutes = () => {
             path="/enterprise-list"
             element={<EnterpriseStructureList />}
           />
+
+          <Route
+            path="/lecture-qa"
+            element={<LectureQA />}
+          />
         </Route>
 
         {/* LECTURE PROTECTION */}
@@ -77,6 +86,10 @@ const AppRoutes = () => {
           <Route
             path="/lectures/:category/:lectureNo"
             element={<ClassPage />}
+          />
+          <Route
+            path="/lecture-qa/:category/:lectureNo"
+            element={<LectureQA />}
           />
         </Route>
       </Routes>

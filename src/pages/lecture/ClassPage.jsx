@@ -23,6 +23,7 @@ const categoryConfig = {
   freegoods: ["freegoods", "Freegoods"],
   hana: ["hana", "Hana"],
   extra: ["extra", "Extra"],
+  extraclass: ["extraclass", "Extra Classes"],
 };
 
 const ClassPage = () => {

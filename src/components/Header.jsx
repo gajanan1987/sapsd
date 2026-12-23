@@ -60,6 +60,11 @@ const Header = () => {
               </NavLink>
             </li>
             <li>
+              <NavLink to="/lecture-qa" onClick={() => setNav(false)}>
+                Que & Ans
+              </NavLink>
+            </li>
+            <li>
               <NavLink to="/account" onClick={() => setNav(false)}>
                 Account
               </NavLink>
