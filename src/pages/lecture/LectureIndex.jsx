@@ -98,16 +98,24 @@ const lectureData = Object.entries(files)
     ];
   })
   .sort((a, b) => {
-    const order = (item) =>
-      item.folder === "demo"
-        ? 0
-        : item.folder === "hana"
-          ? 2
-          : item.folder === "extra"
-            ? 3
-            : 1;
+    const order = {
+      demo: 0,
+      enterprise: 1,
+      customer: 1,
+      material: 1,
+      business: 1,
+      salesdoc: 1,
+      pricing: 1,
+      freegoods: 1,
+      hana: 2,
+      extra: 3,
+      extraclass: 4,
+    };
 
-    return order(a) - order(b) || a.number - b.number;
+    return (
+      order[a.folder] - order[b.folder] ||
+      a.number - b.number
+    );
   });
 
 const LectureIndex = () => {
@@ -226,7 +234,9 @@ const LectureIndex = () => {
                               ? "Demo "
                               : lecture.folder === "extra"
                                 ? "Extra "
-                                : "Lecture "}
+                                : lecture.folder === "extraclass"
+                                  ? "Extra Class "
+                                  : "Lecture "}
 
                           {lecture.number}
                         </p>

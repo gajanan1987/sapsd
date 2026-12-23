@@ -14,6 +14,7 @@ const categoryConfig = {
   freegoods: ["freegoods", "Lecture"],
   hana: ["hana", "HANA"],
   extra: ["extra", "Extra"],
+  extraclass: ["extraclass", "Extra Class"],
 };
 
 const LectureNavigation = () => {
