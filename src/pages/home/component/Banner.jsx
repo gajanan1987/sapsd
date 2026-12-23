@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import VantaBirds from "../../../components/VantaBirds";
+// import VantaBirds from "../../../components/VantaBirds";
 
 const Banner = ({ session, user }) => {
   return (
@@ -86,7 +86,7 @@ const Banner = ({ session, user }) => {
           {/* <Link className="add-new-loan" to={"/definition"}>
             +
           </Link> */}
-          <VantaBirds />
+          {/* <VantaBirds /> */}
         </div>
       </div>
     </>

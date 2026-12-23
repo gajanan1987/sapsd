@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import "./../../style/authpage.scss";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import VantaBirds from "../../components/VantaBirds";
+// import VantaBirds from "../../components/VantaBirds";
 import SignIn from "./components/SignIn";
 import SignUp from "./components/SignUp";
 import ForgotPassword from "./components/ForgotPassword";
@@ -29,7 +29,7 @@ const AuthPage = () => {
           <ForgotPassword setMode={setMode} />
         )}
       </div>
-      <VantaBirds />
+      {/* <VantaBirds /> */}
     </>
   );
 };
