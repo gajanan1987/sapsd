@@ -1,0 +1,482 @@
+[
+  {
+    "id": "extraclass/lect-1",
+    "slug": "extraclass",
+    "number": 1,
+    "category": "Extra Classes",
+    "title": "📦 Batch Management — Concept, Configuration & Process",
+    "available": true,
+    "tcodes": [
+      "SPRO",
+      "MM02",
+      "MSC3N",
+      "MMBE",
+      "VCH1",
+      "VCH2",
+      "VCH3",
+      "V/C1",
+      "V/C2",
+      "V/C3",
+      "VA01",
+      "VL02N"
+    ],
+    "questions": [
+      {
+        "type": "technical",
+        "question": "What is the difference between batch management and batch determination?",
+        "answer": "Batch management identifies and tracks a lot of material with a batch number. Batch determination automatically or manually chooses eligible batches for a transaction using selection criteria, availability and sort rules. Enable batch management for the relevant material and verify the configured batch level.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "Explain the SD batch determination configuration sequence.",
+        "answer": "Define a condition table, access sequence, strategy type and batch search procedure in SPRO. Assign the search procedure to the relevant SD process and activate automatic determination at the required item-category level. Maintain a valid search strategy using VCH1, classify the batches, and test with a sales order or delivery. V/C1, V/C2 and V/C3 maintain strategy types, access sequences and search procedures respectively in classic systems.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What is the difference between FIFO and FEFO?",
+        "answer": "FIFO prioritizes older receipts or creation dates; FEFO prioritizes the earliest expiry dates. For FEFO, configure an appropriate ascending expiry-date sort criterion and selection rules that exclude expired or unsuitable batches. Do not assume FIFO and FEFO produce the same batch.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "Which tables and transactions help investigate batch determination?",
+        "answer": "Use MSC3N to display batch master data, MMBE to inspect stock and VL02N to examine delivery batch splits. MCHA/MCH1 store batch master information depending on batch level, MCHB represents batch stock at storage-location level, and LIPS stores delivery items. LIPS-UECHA links a batch-split subitem to its parent. In S/4HANA consider the revised inventory data model.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client requires at least 90 days remaining shelf life at delivery. How would you configure it?",
+        "answer": "Create a customer/material-specific batch search strategy with the appropriate remaining shelf-life criterion, such as LOBM_RLZ, and maintain 90 days. Check the delivery-date reference, accurate batch expiry dates, FEFO sort order and stock eligibility. Test batches with 89, 90 and 91 days remaining.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client wants 100 units delivered from two eligible batches because no single batch has sufficient stock. What do you propose?",
+        "answer": "Use batch determination and batch split in the delivery. Configure the permitted split behavior in the search strategy and relevant delivery item settings. Test a delivery containing 60 units from one batch and 40 from another; verify picking, PGI, batch traceability and billing.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "MMBE shows available stock, but no batch is determined in VL02N. What do you check?",
+        "answer": "Check material batch management, plant and storage location, usable stock, batch classification and expiry, search procedure assignment, automatic determination control, search strategy validity and its key combination. Run batch determination analysis to see which criterion excluded each batch.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "The delivery selects a later-expiring batch even though an earlier-expiring batch exists. Why?",
+        "answer": "Compare sort sequence, classification values, remaining shelf-life rules, stock type and available quantity. The earlier batch may be excluded by selection before sorting. Check the strategy actually found by the access sequence and test again with two eligible batches.",
+        "origin": "authored"
+      }
+    ]
+  },
+  {
+    "id": "extraclass/lect-2",
+    "slug": "extraclass",
+    "number": 2,
+    "category": "Extra Classes",
+    "title": "🚫 Listing & Exclusion, Cross-Selling and Incompletion Procedure",
+    "available": true,
+    "tcodes": [
+      "SPRO",
+      "VB01",
+      "VB02",
+      "VB03",
+      "VUA2",
+      "OVA2",
+      "VA01",
+      "VA02",
+      "VA03"
+    ],
+    "questions": [
+      {
+        "type": "technical",
+        "question": "What is the difference between material listing and exclusion?",
+        "answer": "Listing defines materials a customer is permitted to buy; exclusion prevents purchase of specified materials. Both use condition-based records and must be activated for the relevant process. Test an allowed material, an unlisted material and an excluded material.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "How do you maintain listing and exclusion records?",
+        "answer": "In a classic SD system, use VB01 to create, VB02 to change and VB03 to display a record. Configure condition tables, accesses, condition types, procedures and their applicable assignment. Verify partner, material, validity dates and sales-document settings.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What is cross-selling in SAP SD?",
+        "answer": "Cross-selling proposes complementary products while processing a sales order, for example suggesting a laptop bag when a laptop is ordered. Define a relevant cross-selling determination and maintain its product relationships. The proposal is not the same as material substitution or a mandatory free-goods item.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What is an incompletion procedure?",
+        "answer": "It identifies required fields missing from a document or item. The procedure and status groups control effects on further processing such as delivery or billing. OVA2 is a classic configuration entry point; VUA2 can assign procedures for sales document types. VBUV contains incompletion log entries in classic SD; use supported views for the release.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client wants hospitals to purchase only an approved catalogue of medicines. How do you design it?",
+        "answer": "Configure a listing procedure and records for the appropriate customer/material keys. Maintain effective dates and responsibility for updates; validate that permitted materials are accepted and out-of-list materials are handled according to policy.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client requires a purchase order number before delivery but still wants sales orders saved. How do you implement this?",
+        "answer": "Define the PO field in the relevant header incompletion procedure and configure a status group that makes delivery incomplete while allowing order saving. Assign the procedure to the intended sales document type. Test blank and populated values and ensure authorized users can correct them.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "An excluded material is still accepted in VA01. What do you check?",
+        "answer": "Check the sales document type activation, relevant listing/exclusion procedure and condition record key, partner role, validity date, exact material and access determination. Compare against a known working customer and inspect the message behavior.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "A sales order has an incompletion warning, but delivery can still be created. Explain.",
+        "answer": "The warning alone does not necessarily prohibit a follow-on document. Inspect the missing field, assigned status group and relevant delivery incompletion control. Verify the intended document and item category and retest once the missing field is maintained.",
+        "origin": "authored"
+      }
+    ]
+  },
+  {
+    "id": "extraclass/lect-3",
+    "slug": "extraclass",
+    "number": 3,
+    "category": "Extra Classes",
+    "title": "📥 LSMW — Legacy System Migration Workbench (Customer Master Upload)",
+    "available": true,
+    "tcodes": [
+      "LSMW",
+      "SM35",
+      "BP",
+      "XD03",
+      "VD03",
+      "SE16N"
+    ],
+    "questions": [
+      {
+        "type": "technical",
+        "question": "What is LSMW and when is it used?",
+        "answer": "LSMW is a legacy SAP data migration tool for mapping external data into SAP objects using methods such as batch input, direct input, BAPIs or IDocs, depending on the selected object. For S/4HANA implementations evaluate the SAP S/4HANA Migration Cockpit and supported migration objects rather than assuming classic recordings remain supported.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "Explain the main LSMW migration steps.",
+        "answer": "Define project, subproject and object; select object attributes and import method; maintain source structures, fields and relationships; configure mapping and conversion rules; specify and read files; display and convert data; review converted records; then execute the selected import method and reconcile results. Exact steps depend on the method.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What is the purpose of SM35 in a batch-input migration?",
+        "answer": "SM35 manages batch-input sessions. Inspect the session, run it in a controlled test environment, process errors and review the logs. It is relevant when the selected LSMW method generates a batch-input session, not for every LSMW method.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "Which customer master data must be validated during migration?",
+        "answer": "Check general, company-code and sales-area data; addresses, partner functions, account grouping, reconciliation account, payment terms, tax data and number ranges. Classic tables include KNA1, KNB1 and KNVV. In S/4HANA also verify Business Partner roles, CVI alignment and supported APIs or migration objects.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client needs to migrate 5,000 customers from Excel. How would you plan it?",
+        "answer": "Agree a migration template and field mappings, clean duplicate and inconsistent data, validate mandatory fields and organizational assignments, perform a small pilot in QA, reconcile records and errors, gain business approval, then execute the controlled production load with an agreed rollback or correction plan.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client wants to migrate only sales-area extensions for existing customers. What would you do?",
+        "answer": "Identify an approved extension-capable migration object or interface. Match existing customer or BP identifiers and restrict the input to intended sales areas and required fields. Prevent unintended creation of duplicate master records and verify the newly extended organizational data.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "The LSMW batch input session fails because a mandatory field is missing. How do you resolve it?",
+        "answer": "Review SM35 logs and the failing transaction screen, confirm field status and account-group requirements, correct the source mapping or source record and rerun only failed entries after checking for partial creation. Reconcile successful and failed records.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "Migration reports success but customers are not available for a sales order. Why?",
+        "answer": "Validate the intended sales-area extension, partner functions, blocks, required customer or BP roles and organizational assignments. Check the migration result and compare the target master with a known usable customer. Test VA01 with the exact sales area.",
+        "origin": "authored"
+      }
+    ]
+  },
+  {
+    "id": "extraclass/lect-4",
+    "slug": "extraclass",
+    "number": 4,
+    "category": "Extra Classes",
+    "title": "💸 Rebates — Concept, Configuration, Agreement & Settlement",
+    "available": true,
+    "tcodes": [
+      "VBO1",
+      "VBO2",
+      "VBO3",
+      "V/06",
+      "V/08",
+      "VKOA",
+      "VF03",
+      "WCOCO"
+    ],
+    "questions": [
+      {
+        "type": "technical",
+        "question": "What is the difference between an invoice discount and a rebate?",
+        "answer": "A discount reduces the price for a transaction according to pricing. A rebate is usually a subsequent incentive based on eligible business volume over an agreed period, possibly with accrual postings followed by settlement. The contract determines eligibility, scale and settlement rules.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "Explain the classic ECC rebate process.",
+        "answer": "Configure rebate agreement types and relevant condition types; make the applicable sales organization, payer and billing type rebate relevant; maintain an agreement, eligible condition records and accruals; create invoices and verify relevant turnover; settle according to agreement terms. VBO1/VBO2/VBO3 are classic agreement transactions.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What replaces classic SD rebate processing in S/4HANA?",
+        "answer": "Condition Contract Management within Settlement Management is the standard S/4HANA approach to many business-volume-based rebate scenarios. Maintain condition contracts, eligible business-volume criteria, conditions and settlement calendars. Use release-appropriate applications or WCOCO where available; do not treat legacy VBO transactions as universal.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What should be checked in financial integration of rebates?",
+        "answer": "Check the agreement or contract terms, accrual condition, account keys, G/L determination, billing relevance and settlement posting. Compare business volume and accrual amounts with accounting documents and reconcile the final settlement or adjustment. Classic agreement and condition data can involve KONA, KONH and KONP; S/4HANA settlement data uses a different model.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client offers a 2% annual rebate only when eligible sales reach ₹10 lakh. How would you design it?",
+        "answer": "Clarify eligible products, customers, net turnover basis, returns, currency and whether the rate applies to all turnover or only amounts above the threshold. Configure the agreement or condition contract, scale and settlement period. For example, 2% of eligible ₹12 lakh is ₹24,000 if the entire volume qualifies; test below, at and above the threshold.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client wants monthly accruals and quarterly settlement. What controls are required?",
+        "answer": "Configure accrual and settlement conditions separately as applicable, set business-volume selection and settlement calendar for the contract, agree accounting treatment with FI, and reconcile cumulative accruals against each settlement before approving postings.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "The invoice posts successfully but the rebate business volume is zero. What do you check?",
+        "answer": "Confirm agreement or contract validity, eligible payer/customer, product and document criteria, billing date, relevance control, cancellation or returns, and volume determination status. For classic ECC also check rebate relevance of billing type and payer and pricing analysis.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "A settlement amount differs from the expected rebate. What is your approach?",
+        "answer": "Reconcile eligible invoice and credit memo values, scales, exclusions, currency and date rules, previous partial settlements, and any manual adjustments. Review condition contract or agreement settlement logs and FI postings; correct data only through authorized procedures.",
+        "origin": "authored"
+      }
+    ]
+  },
+  {
+    "id": "extraclass/lect-5",
+    "slug": "extraclass",
+    "number": 5,
+    "category": "Extra Classes",
+    "title": "🔐 Status Profile, Background Jobs & Debugging",
+    "available": true,
+    "tcodes": [
+      "BS02",
+      "VOV8",
+      "VOV7",
+      "VA02",
+      "VA03",
+      "SM36",
+      "SM37",
+      "ST22",
+      "SLG1"
+    ],
+    "questions": [
+      {
+        "type": "technical",
+        "question": "What is the difference between system status and user status?",
+        "answer": "SAP sets system statuses as a result of business processing. User statuses are defined in a status profile to represent business-specific stages and may allow or forbid selected transactions. A user status does not automatically replace credit, delivery or billing blocks.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "How is a user status profile assigned to SD documents?",
+        "answer": "Define the status profile and business transaction controls, typically using BS02 in classic systems. Assign the profile at header via the sales document type or at item through the item category, where supported. Review initial status, allowed transitions and authorization keys; test document creation and status changes.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What is the difference between SM36 and SM37?",
+        "answer": "SM36 defines/schedules background jobs including program, variant, and execution time; SM37 monitors scheduled and completed jobs, status, logs and spool output. A completed job status alone does not prove all business documents were processed successfully.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "How do you approach debugging as an SAP SD functional consultant?",
+        "answer": "Reproduce the issue in a non-production system, capture message class/number, document and configuration context, examine application logs and pricing or determination analysis, and share a reproducible test with ABAP support. ST22 can show runtime errors and SLG1 application logs. Debug only with proper authorization and never alter runtime data to bypass controls.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client wants a sales order released only after manager approval. How would you use status management?",
+        "answer": "Design statuses such as Pending Approval and Approved, configure supported business transactions to be prohibited or allowed at each stage, assign the profile, and restrict approval authorization. Coordinate with workflow or a formal release mechanism as needed. Test unauthorized transitions and follow-on documents.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client wants delivery due-list processing every night. How would you implement it?",
+        "answer": "Agree due-list selection, schedule, time zone and service user. Identify the approved delivery creation report/job or Fiori job template for the system, maintain a variant, schedule it, and establish alerts, logs and reconciliation. Test in QA to avoid duplicate or unintended deliveries.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "The job is finished in SM37 but no deliveries were created. What should you check?",
+        "answer": "Review job steps, variant, log and spool; verify selected documents are actually delivery-due, schedule lines are confirmed, no delivery blocks or incompletion exist and the job user has appropriate authority. Compare the same selection in the interactive due list.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "A user changes a sales order status but billing is still blocked. Explain.",
+        "answer": "Check all relevant system and user statuses, status profile transaction controls, billing block, incompletion, PGI requirement and billing relevance. The user status may control only one aspect, and other blocking conditions can remain active.",
+        "origin": "authored"
+      }
+    ]
+  },
+  {
+    "id": "extraclass/lect-6",
+    "slug": "extraclass",
+    "number": 6,
+    "category": "Extra Classes",
+    "title": "📝 Text Determination — Customer Master, Sales Documents, Delivery, Billing & Item Text",
+    "available": true,
+    "tcodes": [
+      "VOTXN",
+      "BP",
+      "VD02",
+      "VA02",
+      "VL02N",
+      "VF03",
+      "SO10"
+    ],
+    "questions": [
+      {
+        "type": "technical",
+        "question": "What is text determination in SD?",
+        "answer": "Text determination proposes or transfers relevant business text from master data, standard text or preceding documents to a document header or item. Configure text types, access sequences, procedures and their assignment, then maintain a source text and test the target document.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What is the role of access sequence in text determination?",
+        "answer": "It defines the order of possible text sources for a target text type. For example, search a preceding document first, then a customer sales-area text. Check source object, text ID, partner, language and reference/copy behavior as appropriate.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What is the difference between header text and item text?",
+        "answer": "Header text applies to the whole document; item text is specific to a line item. Configure and assign procedures separately for headers and items according to document type or item category as supported, and test document flow.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "Where are SAP long texts stored and how should they be read?",
+        "answer": "Classic SAPscript long-text objects use STXH for headers and STXL for text data. Use supported text APIs such as READ_TEXT or the relevant released API instead of assuming a simple SQL join returns readable long text. VOTXN is a classic text determination configuration transaction.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client wants special delivery instructions maintained in customer master to appear automatically on the delivery. How do you implement it?",
+        "answer": "Create or select the source text type and maintain customer sales-area text. Configure the target delivery text type, access sequence and procedure assignment; decide whether to retrieve the customer text directly or transfer it from the sales order. Test language, changes and downstream output separately.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client wants product-specific customer instructions copied to each sales order item. How would you configure this?",
+        "answer": "Use a customer-material-specific source text and configure a target item text type and access sequence that reads it. Assign the text procedure to the intended item category and maintain source data. Test two different materials and customers and ensure text does not leak between items.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "Text is maintained in BP but not appearing in the sales order. What do you check?",
+        "answer": "Check the correct customer role and sales area, text object/ID, language, source partner, access sequence, procedure assignment and whether an existing document contains an earlier copy. Test a newly created order and use text determination analysis if available.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "The sales order contains the correct text but the invoice does not. Why?",
+        "answer": "Check invoice header or item text procedure, target access sequence and source document reference. Confirm the intended text ID and language, and whether the billing document was created before the order text changed. If text exists in billing but not the PDF, inspect output form mapping separately.",
+        "origin": "authored"
+      }
+    ]
+  },
+  {
+    "id": "extraclass/lect-7",
+    "slug": "extraclass",
+    "number": 7,
+    "category": "Extra Classes",
+    "title": "💻 Variant Configuration & Super BOM (Laptop Example)",
+    "available": true,
+    "tcodes": [
+      "CT04",
+      "CL02",
+      "MM02",
+      "CU41",
+      "CU42",
+      "CS01",
+      "CS03",
+      "VA01",
+      "CU50"
+    ],
+    "questions": [
+      {
+        "type": "technical",
+        "question": "What is variant configuration in SAP?",
+        "answer": "Variant configuration models a product with selectable characteristics such as RAM, storage and processor. A configuration profile controls how it is configured and dependencies enforce valid combinations or select relevant components. A configurable material avoids creating a separate finished-material code for every possible combination.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What are characteristics, class type 300 and configuration profile?",
+        "answer": "Characteristics define attributes and permitted values (CT04 in classic systems). Variant class type 300 groups them and classifies the configurable material (CL02). A configuration profile, maintained with CU41/CU42 in classic LO-VC, defines processing settings. Distinguish classic LO-VC from S/4HANA Advanced Variant Configuration (AVC).",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "What is a super BOM and how do object dependencies work?",
+        "answer": "A super BOM lists common and possible variant components. Selection conditions determine whether a component is included from the selected characteristics; procedures may derive values or quantities. Test the chosen model with valid and invalid combinations rather than treating every listed component as part of every finished product.",
+        "origin": "authored"
+      },
+      {
+        "type": "technical",
+        "question": "Which master data and tables are useful for classic variant configuration?",
+        "answer": "Check the configurable material in MARA, classification characteristics in CABN and values in CAWN, classes in KLAH, and BOM data in STKO/STPO with material assignment in MAST. Inspect the configuration in CU50 and sales order item; VBAP-CUOBJ may reference the configuration instance in classic systems. Use supported APIs for instance data.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client sells a laptop with different RAM and SSD options but wants one configurable material. How do you design it?",
+        "answer": "Define RAM and SSD characteristics and permitted values, group in a variant class, assign it to a configurable material and maintain the configuration profile. Create a super BOM with common laptop components and alternative RAM/SSD components plus selection conditions. Test order, BOM selection, availability and pricing for representative options.",
+        "origin": "authored"
+      },
+      {
+        "type": "client",
+        "question": "Client wants a higher price when a customer selects 32 GB RAM. How do you configure this?",
+        "answer": "Use a release-appropriate variant pricing mechanism, mapping the selected characteristic value to a pricing variant and maintaining the relevant pricing conditions. Check the pricing procedure and condition record, then test 16 GB and 32 GB orders and verify the expected price difference in billing.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "All RAM variants are included in the BOM explosion instead of just one. What do you investigate?",
+        "answer": "Review selection conditions on each variant BOM item, syntax and assigned characteristic values, validity dates, configuration profile and BOM explosion settings. Test the model in a configuration simulation with a single selected RAM value and confirm only the corresponding component is chosen.",
+        "origin": "authored"
+      },
+      {
+        "type": "scenario",
+        "question": "A configurable material does not open the configuration screen in VA01. What do you check?",
+        "answer": "Check the material configurable indicator, variant class assignment, active configuration profile, item category and configuration relevance, material and sales-area data, and whether the selected engine is LO-VC or AVC. Simulate the material using the appropriate configuration tool and compare with a known working item.",
+        "origin": "authored"
+      }
+    ]
+  }
+]
