@@ -106,9 +106,93 @@ const reference = [
   ["Determination","MTO, STO & Intercompany Sales","Intercompany billing and delivering plant selection","SPRO","Cross-company sales and delivery organizational setup, supplying plant and billing controls → applicable intercompany process."],
 ];
 
-const configHeading = /configur|customi[sz]|\bspro\b|\bimg\b|\b(?:define|assign|maintain)\b|settings\b|copy control|billing relevance|item category.*(?:control|determination|billing|automatic)|schedule line.*(?:control|determination)|pricing procedure.*(?:determination|control)|account determination|number range|field selection/i;
+// These are selected, commonly used classic IMG references, not guesses from lecture text.
+// Blank fields intentionally remain unspecified. Check SE11 in your release.
+const referenceMeta = {
+  "Define company code": ["T001", "Enterprise Structure → Definition → Financial Accounting → Edit, Copy, Delete, Check Company Code"],
+  "Define sales organization": ["TVKO", "Enterprise Structure → Definition → Sales and Distribution → Define, copy, delete, check sales organization"],
+  "Sales document types": ["TVAK", "Sales and Distribution → Sales → Sales Documents → Sales Document Header → Define Sales Document Types"],
+  "Sales item categories": ["TVAP", "Sales and Distribution → Sales → Sales Documents → Sales Document Item → Define Item Categories"],
+  "Schedule line categories": ["TVEP", "Sales and Distribution → Sales → Sales Documents → Schedule Lines → Define Schedule Line Categories"],
+  "Sales item category determination": ["T184", "Sales and Distribution → Sales → Sales Documents → Sales Document Item → Assign Item Categories"],
+  "Schedule line category determination": ["TVEPZ", "Sales and Distribution → Sales → Sales Documents → Schedule Lines → Assign Schedule Line Categories"],
+  "Pricing procedure determination": ["T683V", "Sales and Distribution → Basic Functions → Pricing → Pricing Control → Define and Assign Pricing Procedures"],
+  "Pricing procedures": ["T683 / T683S", "Sales and Distribution → Basic Functions → Pricing → Pricing Control → Define and Assign Pricing Procedures"],
+  "Shipping point determination": ["TVSTZ", "Logistics Execution → Shipping → Basic Shipping Functions → Shipping Point and Goods Receiving Point Determination"],
+  "Revenue G/L account determination": ["", "Sales and Distribution → Basic Functions → Account Assignment/Costing → Revenue Account Determination"],
+  "Delivery types": ["TVLK", ""],
+  "Delivery item categories": ["TVLP", ""],
+  "Billing types": ["TVFK", ""],
+  "Billing type proposal": ["TVAK / TVFK", ""],
+};
+
+const processFlows = [
+  {name:"Standard order-to-cash", steps:[
+    ["Organization & master data","OX02 / OVX5 / BP / MM01","Maintain sales area assignments, customer and material sales views."],
+    ["Order controls","VOV8 / VOV4 / VOV7 / VOV5 / VOV6","Review document, item and schedule line settings; test category determination."],
+    ["Pricing & shipping","OVKK / V/08 / VK11 / OVL2","Determine pricing procedure and shipping point and maintain condition records."],
+    ["Delivery & billing","OVLK / OVLP / VOFA / VTLA / VTFL / VKOA","Check delivery/billing controls, copy control and revenue accounts."],
+    ["Execute & validate","VA01 → VL01N → VL02N → VF01","Create order, delivery, post goods issue and invoice; review document flow and FI posting."],
+  ]},
+  {name:"Third-party sales", steps:[
+    ["Master data & procurement","MM02 / BP","Maintain suitable item category group and supplier/source prerequisites."],
+    ["Order and schedule controls","VOV4 / VOV7 / VOV5 / VOV6","Check standard TAS/CS or your configured equivalents and purchasing controls."],
+    ["Billing setup","VTFA / VKOA","Check order-related billing quantity rule, supplier invoice or approved goods receipt variant, revenue accounts."],
+    ["Execute & validate","VA01 → ME21N → MIRO → VF01","Create order and purchase requisition, convert to PO, post supplier invoice then bill, depending on configured variant."],
+  ]},
+  {name:"Individual purchase order", steps:[
+    ["Material and purchasing prerequisites","MM02 / BP","Check appropriate sales item category group and source setup."],
+    ["Procurement controls","VOV4 / VOV7 / VOV5 / VOV6","Check individual procurement item/schedule controls and sales-order stock/account assignment."],
+    ["Delivery and billing","VTLA / VTFL / VKOA","Check reference copying and revenue accounts."],
+    ["Execute & validate","VA01 → ME21N → MIGO → VL01N → VL02N → VF01","Test procurement, receipt into applicable stock, customer shipment and invoice; validate document flow."],
+  ]},
+  {name:"Consignment",steps:[
+    ["Document and item controls","VOV8 / VOV7 / VOV6 / VOV4 / VOV5","Configure fill-up, issue, pickup and return variants and verify stock movement."],
+    ["Delivery and billing","VTLA / VTFL / VKOA","Check copying, billing relevance and account determination for each variant."],
+    ["Execute fill-up and issue","VA01 / VL01N / VL02N / VF01","Fill-up typically transfers stock without billing; issue typically reduces consignment stock and bills customer."],
+    ["Execute return and pickup","VA01 / VL01N / VL02N","Validate return credit and pickup stock reversal according to process settings."],
+  ]},
+  {name:"Returns and credit memo",steps:[
+    ["Sales document and item controls","VOV8 / VOV7 / VOV6","Check returns/credit request document types and billing/delivery relevance."],
+    ["Copying and billing","VTAA / VTLA / VTFA / VTFL / VOFA","Check source reference and copy controls for the chosen process."],
+    ["Execute & validate","VA01 / VL01N / VL02N / VF01","Create return or credit memo request, process receipt where applicable, then post credit memo and review accounting."],
+  ]},
+  {name:"Intercompany sales",steps:[
+    ["Organizational prerequisites","SPRO / BP / MM02","Check selling and delivering organizational units, internal customer and material assignments."],
+    ["Order and delivery","VOV8 / VOV7 / VOV6 / OVL2","Review delivering plant, shipping point and document controls."],
+    ["Intercompany billing","VOFA / VTFL / VKOA / V/08","Check intercompany billing type, copy control, pricing and revenue accounts for the applicable variant."],
+    ["Execute & validate","VA01 → VL01N → VL02N → VF01","Test delivery and customer/intercompany billing; reconcile FI postings and document flow."],
+  ]},
+  {name:"Stock transport order",steps:[
+    ["Plants and purchasing setup","SPRO / BP / MM02","Check supplying/receiving plant assignments, purchasing data and shipping-data prerequisites."],
+    ["Purchasing and delivery","SPRO / OVLK / OVLP","Configure STO document and delivery types and relevant movement/account settings."],
+    ["Execute & validate","ME21N → VL10B → VL02N → MIGO","Test STO, delivery, goods issue and goods receipt where applicable; check stock and any intercompany invoice."],
+  ]},
+];
+
+// Only treat text as a strong signal when it contains an SAP context or a literal IMG path.
+const theoryHeading = /types? of consultants|types? of projects|purchasing licenses|mandatory servers|additional servers|core user|end user|asap methodology|project preparation|business blueprint|choosing the support partner|knowledge transfer|payment breakdown|coding discipline|server sizing/i;
+const sapObject = /sales (?:document|order|organization|area|office|group)|company code|distribution channel|division|plant|shipping point|storage location|item categor|schedule line|partner function|account group|account determination|pricing|condition (?:type|table|record|technique)|access sequence|delivery|billing|invoice|output|credit|tax|material (?:type|determination|master)|customer master|business partner|number range|copy control|requirements|availability|checking group|checking rule|route|movement type|field status|field selection|document type|payment terms|terms of payment|incompletion|text procedure|batch|free goods|consignment|procurement|purchase order|factory calendar|customizing/i;
+const configCode = /(?<![A-Z0-9/])(?:VOV[45678]|OVKK|OVL2|VKOA|OBYC|V\/0[3678]|VTAA|VTLA|VTFL|VTFA|VTFF|VOPA|VOTXN|OVZ9|OVA8|OVLK|OVLP|VOFA|OX0[29]|OX10|OVX[145B]|OBD2|OBB8|OMS2|VN01|MMNR|NACE|OPD|FTXP|OME9|OMR6)(?![A-Z0-9/])/i;
+const configField = /^(?:sales (?:document|order) type|document type|item category(?: group)?|schedule line category|pricing procedure|condition type|access sequence|account key|account assignment category|billing relevance|billing (?:quantity|type)|delivery type|movement type|number range|field status|field selection|checking (?:group|rule)|requirements (?:type|class)|shipping condition|loading group|transportation group|company code|sales organization|distribution channel|division|plant|shipping point|storage location|sales office|sales group|payment terms|terms of payment|customer account group|partner procedure|output type|credit group|completion rule|copy control)(?:\s*[:(–-].*)?$/i;
+function hasEvidence(text) {
+  return pathText.test(text) || configCode.test(text) ||
+    (sapObject.test(text) && (configAction.test(text) || determination.test(text) || /\b(?:control|setting|relevance|indicator|assignment|parameter|procedure|key combination)\b/i.test(text)));
+}
+
+function referenceFields(row) {
+  const [type, module, title, code, logic] = row;
+  const [table, path] = referenceMeta[title] || ["", ""];
+  // Arrows in the curated determination descriptions are intentional input → output markers.
+  const split = type === "Determination" ? logic.lastIndexOf("→") : -1;
+  return {type,module,title,code,logic,table,path,
+    input: split >= 0 ? logic.slice(0,split).trim() : "",
+    output: split >= 0 ? logic.slice(split+1).trim() : ""};
+}
+
+const configHeading = /configur|customi[sz]|\bspro\b|\bimg\b|\b(?:defin(?:e|ed|ing|ition)|assign(?:ed|ing|ment|ments)?|maintain(?:ed|ing)?)\b|settings\b|copy control|billing relevance|item category.*(?:control|determination|billing|automatic)|schedule line.*(?:control|determination)|pricing procedure.*(?:determination|control)|account determination|number range|field selection/i;
 const determination = /\bdetermin(?:ation|ations|ed|es?|ing)\b|\b(?:automatic(?:ally)?\s+(?:proposal|proposed|derived|selected))\b|\b(?:plant|shipping point|route|item category|schedule line|pricing procedure|partner|text|output|account|tax|batch|requirements type)\s+(?:proposal|selection|assignment|search strategy|derivation)\b/i;
-const configAction = /\b(?:configur(?:e|ed|ation|ing)|customi[sz](?:e|ing|ation)|define|assign|set up|activate|number range|field selection|copy control|billing relevance|control settings)\b/i;
+const configAction = /\b(?:configur(?:e|ed|ation|ing)|customi[sz](?:e|ing|ation)|defin(?:e|ed|ing|ition)|assign(?:ed|ing|ment|ments)?|set up|activate|number range|field selection|copy control|billing relevance|control settings)\b/i;
 const pathText = /\bSPRO\b|SAP Reference IMG|Implementation Guide|(?:IMG|configuration|customi[sz]ing)\s+path/i;
 const configHeader = /configur|customi[sz]|\bimg\b|\bspro\b|\bpath\b|setting|control|field|parameter/i;
 const excludedHeading = /(?:interview|question\s*(?:and|&)\s*answer|\bq\s*&\s*a\b|summary|recap|quiz|glossary|takeaways|important sap tables)/i;
@@ -170,8 +254,10 @@ function extractSections(source) {
   for (const segment of segments) {
     while (active.length && active.at(-1).level >= segment.level) active.pop();
     const excluded = excludedHeading.test(segment.title) || active.some((h) => h.excluded);
-    const configured = !segment.preamble && !excluded &&
-      (configHeading.test(segment.title) || determination.test(segment.title) || active.some((h) => h.configured));
+    const generic = /important transaction codes|configuration references|quick reference|consolidated reference|important configuration topics/i.test(segment.title);
+    const configured = !segment.preamble && !excluded && !theoryHeading.test(segment.title) &&
+      ((sapObject.test(segment.title) && (configHeading.test(segment.title) || determination.test(segment.title))) ||
+       /spro|img path|hands.on config/i.test(segment.title) || active.some((h) => h.configured)) && !generic;
     if (!segment.preamble) active.push({ level: segment.level, configured, excluded });
     if (excluded) continue;
 
@@ -184,14 +270,14 @@ function extractSections(source) {
       if (node.tagName === "TABLE") {
         const block = readTable(node);
         if (!block) continue;
-        const explicit = configHeader.test(block.headers.join(" ")) || pathText.test(blockText(block)) || determination.test(blockText(block)) || configAction.test(blockText(block));
+        const pathColumn = /(?:configuration|customizing|img|spro)\s*path|\bsap table\b/i.test(block.headers.join(" "));
+        const explicit = pathColumn || hasEvidence(blockText(block)) || (configured && configHeader.test(block.headers.join(" "))) ||
+          (generic && block.rows.some(row=>configField.test(row[0] || "")));
         if (!configured && !explicit) continue;
-        // Exclude generic Field/Control tables unless they really contain settings or paths.
-        if (!configured && !/configur|customi[sz]|\bimg\b|\bspro\b|\bpath\b|setting|parameter|determination/i.test(block.headers.join(" "))) {
-          block.rows = block.rows.filter((row) => {
-            const text = row.join(" ");
-            return pathText.test(text) || determination.test(text) || configAction.test(text);
-          });
+        // In general/theory sections retain only rows backed by a configuration signal.
+        // Under a specific configuration heading, keep its field tables and values together.
+        if (!configured && !pathColumn) {
+          block.rows = block.rows.filter((row) => hasEvidence(row.join(" ")) || (generic && configField.test(row[0] || "")));
           if (!block.rows.length) continue;
         }
         const key = JSON.stringify(block);
@@ -202,7 +288,7 @@ function extractSections(source) {
       // Avoid rendering both a list/callout container and its nested paragraphs.
       if (node.querySelector("p, li, pre, table")) continue;
       const value = textOf(node);
-      if (!value || (!configured && !pathText.test(value) && !determination.test(value) && !configAction.test(value))) continue;
+      if (!value || (!configured && !hasEvidence(value))) continue;
       if (!seen.has(value)) {
         seen.add(value);
         blocks.push({ type: "text", text: value });
@@ -215,7 +301,8 @@ function extractSections(source) {
 }
 
 function isDetermination(section) {
-  return determination.test(section.title) || section.blocks.some((block) => determination.test(blockText(block)));
+  return (determination.test(section.title) && sapObject.test(section.title)) ||
+    section.blocks.some((block) => determination.test(blockText(block)) && sapObject.test(blockText(block)));
 }
 
 function filterDetermination(section) {
@@ -270,6 +357,40 @@ function buildIndex() {
   return lectures.sort((a, b) => a.order - b.order || a.number - b.number);
 }
 
+function uniqueEntries(lectures) {
+  const index = new Map();
+  for (const lecture of lectures) {
+    for (const section of lecture.sections) {
+      for (const block of section.blocks) {
+        const rows = block.type === "table" ? block.rows : [[block.text]];
+        const headers = block.type === "table" ? block.headers : [];
+        for (const row of rows) {
+          const detail = headers.length ? row.map((cell,i) => headers[i] ? headers[i] + ": " + cell : cell).join(" | ") : row.join(" | ");
+          const key = JSON.stringify([headers.map(compact), row.map(compact)]);
+          const existing = index.get(key);
+          if (existing) {
+            if (!existing.lectures.some((l) => l.id === lecture.id)) existing.lectures.push(lecture);
+            if (!existing.topics.includes(section.title)) existing.topics.push(section.title);
+            continue;
+          }
+          const explicit = (pattern) => row.filter((_,i) => pattern.test(headers[i] || "")).filter(Boolean).join(" · ");
+          const codes = explicit(/^(?:t[ -]?codes?|transaction codes?|transaction)$/i) ||
+            [...new Set(row.join(" ").match(new RegExp(configCode.source,"gi")) || [])].map((x)=>x.toUpperCase()).join(" / ");
+          const path = explicit(/(?:spro|img|configuration|customizing)\s*path|^path$/i) ||
+            row.filter((v)=> /SPRO\s*(?:→|>|–|:)|SAP Reference IMG\s*(?:→|>)/i.test(v)).join(" · ");
+          index.set(key,{key,topics:[section.title],detail,code:codes,
+            table:explicit(/^(?:sap |configuration |customizing )?tables?$/i),
+            path,input:explicit(/^(?:input(?: parameters?| fields?| criteria)?|key combination|determination criteria)$/i),
+            output:explicit(/^(?:output|result|determination result)$/i),
+            lectures:[lecture]});
+        }
+      }
+    }
+  }
+  return [...index.values()];
+}
+
+const UNIQUE_PAGE_SIZE = 25;
 const PAGE_SIZE = 12;
 
 export default function ConfigurationIndex() {
@@ -277,10 +398,16 @@ export default function ConfigurationIndex() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [mode, setMode] = useState("All");
+  const [view, setView] = useState("reference");
+  const [expandAll, setExpandAll] = useState(false);
+  const [expandVersion, setExpandVersion] = useState(0);
+  const [flow, setFlow] = useState(0);
+  const changeView = (next) => { setView(next); setPage(1); setExpandAll(false); setExpandVersion(v=>v+1); };
+  const toggleSections = (open) => { setExpandAll(open); setExpandVersion(v=>v+1); };
   const matchesModule = (module) => category === "All" || category === module ||
     (category === "Advanced SAP SD" && advancedLectureGroups.some((g) => g.label === module));
   const references = reference.filter((row) => matchesModule(row[1]) &&
-    (mode === "All" || row[0] === mode) && compact(row.join(" ")).includes(compact(search)));
+    (mode === "All" || row[0] === mode) && compact([...row,...(referenceMeta[row[2]] || [])].join(" ")).includes(compact(search)));
   const [page, setPage] = useState(1);
 
   const stats = useMemo(() => {
@@ -289,9 +416,7 @@ export default function ConfigurationIndex() {
       lectures: lectures.length,
       determinations: withConfig.reduce((sum, lecture) => sum + lecture.sections.filter(isDetermination).length, 0),
       sections: withConfig.reduce((sum, lecture) => sum + lecture.sections.length, 0),
-      tableRows: withConfig.reduce((sum, lecture) => sum + lecture.sections.reduce(
-        (count, section) => count + section.blocks.reduce(
-          (rows, block) => rows + (block.type === "table" ? block.rows.length : 0), 0), 0), 0),
+      unique: uniqueEntries(lectures).length,
     };
   }, [lectures]);
 
@@ -318,9 +443,14 @@ export default function ConfigurationIndex() {
     });
   }, [lectures, search, category, mode]);
 
-  const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const unique = useMemo(() => uniqueEntries(results), [results]);
+  const entryCount = view === "reference" ? references.length : view === "unique" ? unique.length : results.length;
+  const pageSize = view === "reference" ? 20 : view === "unique" ? UNIQUE_PAGE_SIZE : PAGE_SIZE;
+  const pages = Math.max(1, Math.ceil(entryCount / pageSize));
   const current = Math.min(page, pages);
   const visible = results.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const referenceVisible = references.slice((current - 1) * 20, current * 20);
+  const uniqueVisible = unique.slice((current - 1) * UNIQUE_PAGE_SIZE, current * UNIQUE_PAGE_SIZE);
   const go = (next) => { setPage(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   return (
@@ -337,10 +467,17 @@ export default function ConfigurationIndex() {
       <div className="qa-stats ci-stats">
         <div><strong>{stats.lectures}</strong><span>Lectures scanned</span></div>
         <div><strong>{stats.determinations}</strong><span>Determination-related sections</span></div>
-        <div><strong>{stats.sections}</strong><span>Configuration sections</span></div>
-        <div><strong>{stats.tableRows}</strong><span>Reference table rows</span></div>
+        <div><strong>{stats.sections}</strong><span>Extracted sections</span></div>
+        <div><strong>{stats.unique}</strong><span>Unique extracted entries</span></div>
       </div>
 
+      <div className="ci-view" role="group" aria-label="Index view">
+        {[["reference","Reference checklist"],["unique","Unique entries"],["lecture","Lecture-wise"],["flows","Process flows"]].map(([value,label])=>(
+          <button type="button" key={value} className={view===value?"ci-active":""} aria-pressed={view===value}
+            onClick={()=>changeView(value)}>{label}</button>
+        ))}
+      </div>
+      {view !== "flows" && <>
       <div className="ci-mode" role="group" aria-label="Filter by type">
         {["All", "Configuration", "Determination"].map((type) => (
           <button type="button" key={type} aria-pressed={mode === type} className={mode === type ? "ci-active" : ""}
@@ -361,23 +498,27 @@ export default function ConfigurationIndex() {
             </optgroup>
           ) : <option key={key} value={name}>{name}</option>)}
         </select>
-        <button type="button" onClick={() => { setSearch(""); setCategory("All"); setMode("All"); setPage(1); }}>Reset</button>
+        <button type="button" onClick={() => { setSearch(""); setCategory("All"); setMode("All"); setPage(1); toggleSections(false); }}>Reset</button>
       </div>
 
-      {references.length > 0 && (
-        <details className="ci-reference ci-card" open={mode !== "All" || !!search.trim() ? true : undefined}>
+      </>}
+
+      {view === "reference" && references.length > 0 && (
+        <details className="ci-reference ci-card" open>
           <summary>Standard SAP SD reference checklist <span>{references.length} topics</span></summary>
           <div className="ci-content">
-            <p>Supplementary study reference, not extracted from lectures. Use IMG search and confirm your SAP release and process variant. Transaction codes may include master-data checks as well as IMG transactions.</p>
+            <p>Supplementary study reference, not extracted from lectures. Use IMG search and confirm your SAP release and process variant. Transaction codes may include master-data checks as well as IMG transactions. Where the precise path or table is not mapped, use IMG search or SE11 to verify; blank cells are intentional.</p>
             <div className="ci-table-wrap">
-              <table><thead><tr><th>Type</th><th>Module / topic</th><th>T-code / where to check</th><th>Purpose / determination logic</th></tr></thead>
-                <tbody>{references.map(([type, module, title, code, logic]) => (
-                  <tr key={type + title}>
-                    <td><span className="ci-type">{type}</span></td>
-                    <td><strong>{title}</strong><small>{module}</small></td>
-                    <td><code>{code}</code></td><td>{logic}</td>
-                  </tr>
-                ))}</tbody>
+              <table className="ci-master"><thead><tr><th>Module / configuration</th><th>T-code / check</th><th>SAP table</th><th>SPRO path / IMG search</th><th>Input parameters</th><th>Result / purpose</th></tr></thead>
+                <tbody>{referenceVisible.map((row) => {
+                  const f=referenceFields(row);
+                  return <tr key={f.type+f.title}>
+                    <td><span className="ci-type">{f.type}</span><strong className="ci-topic">{f.title}</strong><small>{f.module}</small><button type="button" className="ci-related" onClick={()=>{setSearch(f.code.match(configCode)?.[0] || f.title); setMode("All"); setCategory("All"); changeView("unique");}}>Search lecture entries →</button></td>
+                    <td><code>{f.code}</code></td><td>{f.table || "—"}</td>
+                    <td>{f.path || "Not mapped — check T-code / IMG search where applicable"}</td>
+                    <td>{f.input || "—"}</td><td>{f.output || f.logic}</td>
+                  </tr>;
+                })}</tbody>
               </table>
             </div>
             <p>Official SAP reference: <a href="https://learning.sap.com/courses/fundamental-customizing-in-sap-s-4hana-sales" target="_blank" rel="noreferrer">Sales customizing</a> · <a href="https://learning.sap.com/courses/configuring-pricing-in-sap-s-4hana-sales" target="_blank" rel="noreferrer">Pricing</a> · <a href="https://learning.sap.com/courses/configuring-supply-chain-business-scenarios-in-sap-s4hana-cloud-public-edition/determining-shipping-data_e5cff2ff-9cb7-4fa5-84a7-9632877d83c5" target="_blank" rel="noreferrer">Shipping data</a></p>
@@ -385,6 +526,46 @@ export default function ConfigurationIndex() {
         </details>
       )}
 
+      {view === "reference" && !references.length && <p className="qa-empty">No matching checklist topics. Try Unique entries or Lecture-wise for lecture content.</p>}
+
+      {view === "flows" && (
+        <section className="ci-card ci-flow-panel">
+          <h2>End-to-end process configuration sequences</h2>
+          <p>Training checklists: validate exact document types, master data and prerequisites for your SAP release and scenario.</p>
+          <label>Business process <select value={flow} onChange={e=>setFlow(Number(e.target.value))}>
+            {processFlows.map((p,i)=><option key={p.name} value={i}>{p.name}</option>)}
+          </select></label>
+          <ol className="ci-flow-steps">
+            {processFlows[flow].steps.map(([title,codes,detail],i)=>(
+              <li key={title}><b>{i+1}. {title}</b><code>{codes}</code><p>{detail}</p></li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {view === "unique" && <>
+        <p className="qa-count" aria-live="polite">{unique.length} unique matching entries · {results.length} lectures</p>
+        <div className="ci-table-wrap"><table className="ci-master">
+          <thead><tr><th>Topic</th><th>T-code</th><th>SAP table</th><th>SPRO path</th><th>Input / result (if explicit)</th><th>Original details</th><th>Source lectures</th></tr></thead>
+          <tbody>{uniqueVisible.map(entry=>(
+            <tr key={entry.key}>
+              <td><strong>{entry.topics[0]}</strong>{entry.topics.length>1 && <small>{entry.topics.slice(1).join(" · ")}</small>}</td>
+              <td>{entry.code || "—"}</td><td>{entry.table || "—"}</td><td>{entry.path || "—"}</td>
+              <td>{entry.input || entry.output ? <>{entry.input && <p>Input: {entry.input}</p>}{entry.output && <p>Result: {entry.output}</p>}</> : "—"}</td>
+              <td>{entry.detail}</td>
+              <td><div className="ci-links">{entry.lectures.map(l=><Link key={l.id} to={l.url}>{l.label} ↗</Link>)}</div></td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+        {!unique.length && <p className="qa-empty">No matching configuration entries.</p>}
+        <p className="ci-note">Exact duplicate rows or passages are merged, keeping every source lecture. Different values remain separate. Missing columns are not inferred.</p>
+      </>}
+
+      {view === "lecture" && <>
+      <div className="ci-actions">
+        <button type="button" onClick={()=>toggleSections(true)}>Expand visible sections</button>
+        <button type="button" onClick={()=>toggleSections(false)}>Collapse visible sections</button>
+      </div>
       <p className="qa-count" aria-live="polite">
         {results.length} matching lectures · {results.reduce((n, l) => n + l.sections.length, 0)} sections
       </p>
@@ -401,7 +582,7 @@ export default function ConfigurationIndex() {
             </header>
             <div className="ci-sections">
               {lecture.sections.map((section, i) => (
-                <details className="ci-section" key={i} open={search.trim() ? true : undefined}>
+                <details className="ci-section" key={section.title + ":" + i + ":" + expandVersion} open={expandAll || (expandVersion===0 && !!search.trim())}>
                   <summary>{section.title}{isDetermination(section) && <b className="ci-det">Determination</b>}<span>{section.blocks.reduce((n, b) => n + (b.type === "table" ? b.rows.length : 1), 0)} entries</span></summary>
                   <div className="ci-content">
                     {section.blocks.map((block, j) => block.type === "text" ? (
@@ -424,19 +605,41 @@ export default function ConfigurationIndex() {
 
       {!results.length && <p className="qa-empty">No matching lecture sections. Try a different keyword or module; the supplementary checklist may still have relevant entries.</p>}
 
-      {pages > 1 && <nav className="qa-pagination" aria-label="Configuration index pages">
+      </>}
+
+      {view !== "flows" && pages > 1 && <nav className="qa-pagination" aria-label="Configuration index pages">
         <button disabled={current === 1} onClick={() => go(current - 1)}>← Previous</button>
         <span>Page {current} of {pages}</span>
         <button disabled={current === pages} onClick={() => go(current + 1)}>Next →</button>
       </nav>}
 
-      <p className="ci-note">Lecture extracts are shown as written in the notes; the All topics view retains mixed configuration and determination sections. The separately labeled standard checklist is supplementary, not release-specific or an exhaustive SAP IMG inventory. Dynamic JSX content and unrecognized prose may require additional extraction rules.</p>
+      <p className="ci-note">Lecture extracts are source text; stricter heuristic detection can still miss valid configurations or retain related theory. The standard checklist and process flows are supplementary, not an exhaustive or release-specific IMG inventory. SAP tables are for authorized display only; do not change business tables directly.</p>
     </main>
   );
 }
 
 const styles = `
-.config-index { color: #20333b; }
+ .config-index { color: #20333b; }
+.config-index .ci-view, .config-index .ci-actions { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.config-index .ci-view button, .config-index .ci-actions button { border:1px solid #bdcfca; border-radius:8px; background:white; color:#155d55; padding:10px 15px; font-weight:650; cursor:pointer; }
+.config-index .ci-view button.ci-active { color:white; background:#16675e; border-color:#16675e; }
+.config-index .ci-master { min-width:980px !important; background:white; }
+.config-index .ci-master td { min-width:82px; max-width:350px; }
+.config-index .ci-master small { display:block; color:#64748b; margin-top:5px; font-size:12px; }
+.config-index .ci-related { display:block; font-size:12px; color:#14675e; background:none; padding:5px 0; border:0; cursor:pointer; text-align:left; }
+.config-index .ci-topic { margin-top:5px; display:block; }
+.config-index .ci-links { display:flex; flex-wrap:wrap; gap:6px; min-width:125px; }
+.config-index .ci-links a { padding:4px 6px; border-radius:4px; background:#e6f4ee; color:#16675e; white-space:nowrap; text-decoration:none; font-weight:600; }
+.config-index .ci-flow-panel { padding:20px; }
+.config-index .ci-flow-panel h2 { color:#155d55; margin-top:0; }
+.config-index .ci-flow-panel p { line-height:1.6; }
+.config-index .ci-flow-panel select { padding:8px; margin-left:8px; max-width:100%; }
+.config-index .ci-flow-steps { padding:0; list-style:none; display:grid; gap:12px; }
+.config-index .ci-flow-steps li { border-left:4px solid #16675e; border-radius:6px; background:#f3f9f7; padding:14px; }
+.config-index .ci-flow-steps b, .config-index .ci-flow-steps code { display:block; margin-bottom:7px; }
+.config-index .ci-flow-steps code { color:#166534; white-space:normal; overflow-wrap:anywhere; }
+.config-index .ci-flow-steps p { margin:0; }
+
 .config-index .ci-mode { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
 .config-index .ci-mode button { background:#fff; border:1px solid #bdcfca; border-radius:8px; padding:9px 16px; color:#155d55; cursor:pointer; font-weight:650; }
 .config-index .ci-mode button.ci-active { background:#16675e; color:#fff; border-color:#16675e; }
