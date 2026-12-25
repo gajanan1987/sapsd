@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { advancedLectureGroups, advancedModule, isAdvancedLecturePath } from "./advancedLectureGroups";
+import ConfigurationDependencies from "./ConfigurationDependencies";
 import "./qa/LectureQA.scss";
 
 // Load existing lecture source as text, never execute the lecture components.
@@ -31,79 +32,79 @@ const categories = {
 // Supplemental SAP SD study checklist. These are general reference controls,
 // not claims that a particular lecture contains them or that they match your release.
 const reference = [
-  ["Configuration","Enterprise Structure","Define company code","OX02","Create the accounting organizational unit."],
-  ["Configuration","Enterprise Structure","Define sales organization","OVX5","Maintain the sales organization and assign it to a company code."],
-  ["Configuration","Enterprise Structure","Define distribution channel and division","OVXB (division)","Maintain channels and divisions; assign them to sales organizations and define sales areas."],
-  ["Configuration","Enterprise Structure","Sales office and sales group","OVX1 / OVX4","Define sales offices and groups; maintain their assignments."],
-  ["Configuration","Enterprise Structure","Plant and storage location","OX10 / OX09","Maintain plant and storage location; assign plant to company code and sales organization/distribution channel."],
-  ["Configuration","Enterprise Structure","Shipping point organization","SPRO","Define shipping points and assign them to plants."],
-  ["Configuration","Customer Master","Customer account group and field status","OBD2","Maintain account groups, number ranges and field selection; check BP/CVI in S/4HANA."],
-  ["Configuration","S/4HANA","Business partner grouping and customer integration","SPRO","Maintain BP roles, groupings, number ranges and customer integration mappings."],
-  ["Configuration","Customer Master","Terms of payment","OBB8","Define payment terms, baseline date rules and cash discount periods."],
-  ["Configuration","Material Master","Material type and field control","OMS2","Maintain material type attributes, allowed views and quantity/value updates."],
-  ["Configuration","Material Master","Material number range","MMNR","Maintain material number ranges and assignments."],
-  ["Configuration","Sales Document","Sales document types","VOV8","Document number range, delivery/billing proposals, blocks, reference and document controls."],
-  ["Configuration","Sales Document","Sales item categories","VOV7","Pricing, billing relevance, schedule lines, completion and business item controls."],
-  ["Configuration","Sales Document","Schedule line categories","VOV6","Availability check, requirements transfer, movement type and procurement controls."],
-  ["Configuration","Sales Document","Sales document number ranges","VN01","Maintain number intervals and assign the relevant range in document type."],
-  ["Configuration","Sales Document","Partner procedures","VOPA","Define partner functions, procedures and assignments."],
-  ["Configuration","Sales Document","Text procedures","VOTXN","Maintain text types, access sequences and procedures."],
-  ["Configuration","Sales Document","Incompletion procedures","OVA2","Define mandatory data checks and status groups; maintain procedure assignments."],
-  ["Configuration","Pricing","Condition tables","V/03","Create key combinations for condition records."],
-  ["Configuration","Pricing","Access sequences","V/07","Define condition-table search order and access requirements."],
-  ["Configuration","Pricing","Condition types","V/06","Maintain calculation type, condition class, access sequence and condition controls."],
-  ["Configuration","Pricing","Pricing procedures","V/08","Maintain steps, counters, requirements, formulas, subtotals and account keys."],
-  ["Configuration","Pricing","Condition records","VK11 / VK12","Master-data maintenance, not IMG customizing; maintain valid prices, discounts and scales."],
-  ["Configuration","Pricing","Tax classifications and condition setup","SPRO / FTXP","Maintain tax determination prerequisites and valid FI tax codes for the relevant procedure."],
-  ["Configuration","Business Process","Delivery types","OVLK","Define delivery document header controls."],
-  ["Configuration","Business Process","Delivery item categories","OVLP","Define picking, packing, quantity, storage-location and goods movement controls."],
-  ["Configuration","Business Process","Billing types","VOFA","Define billing document category, cancellation type, posting block and related controls."],
-  ["Configuration","Copy Control","Sales-to-sales copying control","VTAA","Control copying from reference sales documents."],
-  ["Configuration","Copy Control","Sales-to-delivery copying control","VTLA","Control requirements and data transfer into deliveries."],
-  ["Configuration","Copy Control","Delivery-to-billing copying control","VTFL","Set billing requirements, pricing type, quantity references and data transfer."],
-  ["Configuration","Copy Control","Sales-to-billing copying control","VTFA","Set order-related billing requirements and billing quantity rules."],
-  ["Configuration","Copy Control","Billing-to-billing copying control","VTFF","Control copying between billing document types where supported."],
-  ["Configuration","Free Goods","Free goods condition records","VBN1","Maintain qualifying quantities and inclusive/exclusive free goods in classic SD."],
-  ["Configuration","Material Determination","Material substitution records","VB11","Maintain substitution records in classic SD."],
-  ["Configuration","Availability Check (ATP)","Scope of availability check","OVZ9","Maintain checking group/rule scope for classic ATP; aATP uses additional settings."],
-  ["Configuration","Transfer of Requirements","Requirements transfer controls","VOV6 / SPRO","Check requirements class and schedule line transfer settings."],
-  ["Configuration","Credit Management","Credit checks","OVA8 / SPRO","Classic credit control uses OVA8; SAP Credit Management and S/4HANA may use different setup."],
-  ["Configuration","Output Determination","Output processing","NACE / OPD","Use the applicable classic condition technique or supported S/4HANA output management framework."],
-  ["Configuration","Third-Party Sales","Third-party order controls","VOV7 / VOV6 / VTFA","Check TAS/CS defaults, procurement account assignment and billing quantity variant."],
-  ["Configuration","Individual Purchase Order (IPO)","Individual procurement controls","VOV7 / VOV6","Check sales item and schedule line procurement settings and delivery relevance."],
-  ["Configuration","MTO, STO & Intercompany Sales","Special process configuration","SPRO","Check requirements, procurement, delivery, billing and FI/MM integration for the process variant."],
-  ["Configuration","Consignment & STO Revision","Consignment processes","VOV8 / VOV7 / VOV6","Configure order, item and schedule controls for fill-up, issue, return and pickup."],
-  ["Configuration","ALE, IDoc & EDI","Integration setup","BD64 / WE20 / WE21","Maintain distribution model, partner profiles and ports where applicable."],
+  ["Configuration", "Enterprise Structure", "Define company code", "OX02", "Create the accounting organizational unit."],
+  ["Configuration", "Enterprise Structure", "Define sales organization", "OVX5", "Maintain the sales organization and assign it to a company code."],
+  ["Configuration", "Enterprise Structure", "Define distribution channel and division", "OVXB (division)", "Maintain channels and divisions; assign them to sales organizations and define sales areas."],
+  ["Configuration", "Enterprise Structure", "Sales office and sales group", "OVX1 / OVX4", "Define sales offices and groups; maintain their assignments."],
+  ["Configuration", "Enterprise Structure", "Plant and storage location", "OX10 / OX09", "Maintain plant and storage location; assign plant to company code and sales organization/distribution channel."],
+  ["Configuration", "Enterprise Structure", "Shipping point organization", "SPRO", "Define shipping points and assign them to plants."],
+  ["Configuration", "Customer Master", "Customer account group and field status", "OBD2", "Maintain account groups, number ranges and field selection; check BP/CVI in S/4HANA."],
+  ["Configuration", "S/4HANA", "Business partner grouping and customer integration", "SPRO", "Maintain BP roles, groupings, number ranges and customer integration mappings."],
+  ["Configuration", "Customer Master", "Terms of payment", "OBB8", "Define payment terms, baseline date rules and cash discount periods."],
+  ["Configuration", "Material Master", "Material type and field control", "OMS2", "Maintain material type attributes, allowed views and quantity/value updates."],
+  ["Configuration", "Material Master", "Material number range", "MMNR", "Maintain material number ranges and assignments."],
+  ["Configuration", "Sales Document", "Sales document types", "VOV8", "Document number range, delivery/billing proposals, blocks, reference and document controls."],
+  ["Configuration", "Sales Document", "Sales item categories", "VOV7", "Pricing, billing relevance, schedule lines, completion and business item controls."],
+  ["Configuration", "Sales Document", "Schedule line categories", "VOV6", "Availability check, requirements transfer, movement type and procurement controls."],
+  ["Configuration", "Sales Document", "Sales document number ranges", "VN01", "Maintain number intervals and assign the relevant range in document type."],
+  ["Configuration", "Sales Document", "Partner procedures", "VOPA", "Define partner functions, procedures and assignments."],
+  ["Configuration", "Sales Document", "Text procedures", "VOTXN", "Maintain text types, access sequences and procedures."],
+  ["Configuration", "Sales Document", "Incompletion procedures", "OVA2", "Define mandatory data checks and status groups; maintain procedure assignments."],
+  ["Configuration", "Pricing", "Condition tables", "V/03", "Create key combinations for condition records."],
+  ["Configuration", "Pricing", "Access sequences", "V/07", "Define condition-table search order and access requirements."],
+  ["Configuration", "Pricing", "Condition types", "V/06", "Maintain calculation type, condition class, access sequence and condition controls."],
+  ["Configuration", "Pricing", "Pricing procedures", "V/08", "Maintain steps, counters, requirements, formulas, subtotals and account keys."],
+  ["Configuration", "Pricing", "Condition records", "VK11 / VK12", "Master-data maintenance, not IMG customizing; maintain valid prices, discounts and scales."],
+  ["Configuration", "Pricing", "Tax classifications and condition setup", "SPRO / FTXP", "Maintain tax determination prerequisites and valid FI tax codes for the relevant procedure."],
+  ["Configuration", "Business Process", "Delivery types", "OVLK", "Define delivery document header controls."],
+  ["Configuration", "Business Process", "Delivery item categories", "OVLP", "Define picking, packing, quantity, storage-location and goods movement controls."],
+  ["Configuration", "Business Process", "Billing types", "VOFA", "Define billing document category, cancellation type, posting block and related controls."],
+  ["Configuration", "Copy Control", "Sales-to-sales copying control", "VTAA", "Control copying from reference sales documents."],
+  ["Configuration", "Copy Control", "Sales-to-delivery copying control", "VTLA", "Control requirements and data transfer into deliveries."],
+  ["Configuration", "Copy Control", "Delivery-to-billing copying control", "VTFL", "Set billing requirements, pricing type, quantity references and data transfer."],
+  ["Configuration", "Copy Control", "Sales-to-billing copying control", "VTFA", "Set order-related billing requirements and billing quantity rules."],
+  ["Configuration", "Copy Control", "Billing-to-billing copying control", "VTFF", "Control copying between billing document types where supported."],
+  ["Configuration", "Free Goods", "Free goods condition records", "VBN1", "Maintain qualifying quantities and inclusive/exclusive free goods in classic SD."],
+  ["Configuration", "Material Determination", "Material substitution records", "VB11", "Maintain substitution records in classic SD."],
+  ["Configuration", "Availability Check (ATP)", "Scope of availability check", "OVZ9", "Maintain checking group/rule scope for classic ATP; aATP uses additional settings."],
+  ["Configuration", "Transfer of Requirements", "Requirements transfer controls", "VOV6 / SPRO", "Check requirements class and schedule line transfer settings."],
+  ["Configuration", "Credit Management", "Credit checks", "OVA8 / SPRO", "Classic credit control uses OVA8; SAP Credit Management and S/4HANA may use different setup."],
+  ["Configuration", "Output Determination", "Output processing", "NACE / OPD", "Use the applicable classic condition technique or supported S/4HANA output management framework."],
+  ["Configuration", "Third-Party Sales", "Third-party order controls", "VOV7 / VOV6 / VTFA", "Check TAS/CS defaults, procurement account assignment and billing quantity variant."],
+  ["Configuration", "Individual Purchase Order (IPO)", "Individual procurement controls", "VOV7 / VOV6", "Check sales item and schedule line procurement settings and delivery relevance."],
+  ["Configuration", "MTO, STO & Intercompany Sales", "Special process configuration", "SPRO", "Check requirements, procurement, delivery, billing and FI/MM integration for the process variant."],
+  ["Configuration", "Consignment & STO Revision", "Consignment processes", "VOV8 / VOV7 / VOV6", "Configure order, item and schedule controls for fill-up, issue, return and pickup."],
+  ["Configuration", "ALE, IDoc & EDI", "Integration setup", "BD64 / WE20 / WE21", "Maintain distribution model, partner profiles and ports where applicable."],
 
-  ["Determination","Sales Document","Sales item category determination","VOV4","Sales document type + item category group + usage + higher-level item category → sales item category."],
-  ["Determination","Sales Document","Schedule line category determination","VOV5","Item category + MRP type → schedule line category; fallback may use item category without MRP type."],
-  ["Determination","Pricing","Pricing procedure determination","OVKK","Sales area + document pricing procedure + customer pricing procedure → pricing procedure."],
-  ["Determination","Pricing","Condition record determination","V/06 / V/07 / VK11","Condition type and access sequence search condition tables for matching valid records; requirements and exclusions can affect results."],
-  ["Determination","Pricing","Tax determination","SPRO / VK11 / FTXP","Relevant departure/destination locations, customer/material tax classifications, tax condition records and tax procedure → tax condition and code, depending on country."],
-  ["Determination","Customer Master","Incoterms and payment terms proposal","BP / VOV8","Relevant partner master data, reference documents and document controls → proposed terms."],
-  ["Determination","Sales Document","Partner determination","VOPA","Partner procedure + partner functions + master-data relationships or source rules → sold-to, ship-to, bill-to, payer and other partners."],
-  ["Determination","Sales Document","Text determination","VOTXN","Assigned text procedure + access sequence/source → header or item text."],
-  ["Determination","Business Process","Delivering plant determination","VD51 / BP / MM02","Classic automatic proposal searches customer-material information record, ship-to customer and material sales data in that priority; process variants may differ."],
-  ["Determination","Business Process","Shipping condition proposal","VOV8 / BP","Sales document type override or configured partner master data → shipping condition."],
-  ["Determination","Business Process","Shipping point determination","OVL2","Delivering plant + shipping condition + material loading group → shipping point."],
-  ["Determination","Business Process","Route determination","SPRO","Shipping point departure country/zone + destination country/zone + shipping condition + transportation group → proposed order route; delivery redetermination can add weight group."],
-  ["Determination","Business Process","Picking storage location determination","SPRO","Configured picking-location rule, commonly plant + shipping point + storage condition → storage location."],
-  ["Determination","Business Process","Delivery item category determination","SPRO / OVLP","Delivery type, material item category group, usage and higher-level item category where relevant → category for new items; reference items may copy the order category."],
-  ["Determination","Business Process","Billing type proposal","VOV8 / VOFA","Sales document type and process/copy-control setup → proposed billing type."],
-  ["Determination","Revenue Account Determination","Revenue G/L account determination","VKOA","Chart of accounts + sales organization + customer/material account assignment groups + account key, as configured → revenue or deduction G/L."],
-  ["Determination","Revenue Account Determination","Inventory and COGS account determination","OBYC","MM valuation grouping, transaction/event key, valuation class and applicable account modifiers → inventory/COGS G/L at goods movement."],
-  ["Determination","Free Goods","Free goods determination","VBN1 / SPRO","Configured free-goods procedure and valid condition record + ordered quantity → qualifying free quantity."],
-  ["Determination","Material Determination","Material determination","VB11 / SPRO","Entered material + configured substitution procedure and condition records → replacement material where valid."],
-  ["Determination","Transfer of Requirements","Requirements type / class determination","SPRO","Planning strategy or item category/MRP type fallback → requirements type, which is assigned to a requirements class."],
-  ["Determination","Availability Check (ATP)","Availability check scope and confirmation","OVZ9","Checking group + checking rule → scope; supply/demand and scheduling determine confirmed quantity/date."],
-  ["Determination","Delivery Scheduling","Delivery and transportation scheduling","SPRO","Requested delivery date, route, calendars, transit, loading and pick/pack times → schedule dates."],
-  ["Determination","Output Determination","Classic output determination","NACE","Output procedure, condition types, valid records and requirements → output proposal and transmission settings."],
-  ["Determination","Output Determination","S/4HANA output parameter determination","OPD","Applicable application and decision rules → output type, channel, receiver and form settings."],
-  ["Determination","Credit Management","Credit check rule determination","SPRO","Classic: credit control area, risk category and credit group select automatic check; SAP Credit Management uses credit segment/risk class/check rule setup."],
-  ["Determination","Credit Management","Credit control area / segment assignment","SPRO","Organizational assignments and credit management variant → applicable credit control area or segment."],
-  ["Determination","Business Process","Batch determination","SPRO","Applicable batch search strategy, selection and sorting criteria and batch availability → selected batch(es)."],
-  ["Determination","Third-Party Sales","Third-party procurement determination","VOV4 / VOV5 / VOV6","Item category and schedule line controls (commonly TAS/CS) → purchase requisition and procurement data."],
-  ["Determination","MTO, STO & Intercompany Sales","Intercompany billing and delivering plant selection","SPRO","Cross-company sales and delivery organizational setup, supplying plant and billing controls → applicable intercompany process."],
+  ["Determination", "Sales Document", "Sales item category determination", "VOV4", "Sales document type + item category group + usage + higher-level item category → sales item category."],
+  ["Determination", "Sales Document", "Schedule line category determination", "VOV5", "Item category + MRP type → schedule line category; fallback may use item category without MRP type."],
+  ["Determination", "Pricing", "Pricing procedure determination", "OVKK", "Sales area + document pricing procedure + customer pricing procedure → pricing procedure."],
+  ["Determination", "Pricing", "Condition record determination", "V/06 / V/07 / VK11", "Condition type and access sequence search condition tables for matching valid records; requirements and exclusions can affect results."],
+  ["Determination", "Pricing", "Tax determination", "SPRO / VK11 / FTXP", "Relevant departure/destination locations, customer/material tax classifications, tax condition records and tax procedure → tax condition and code, depending on country."],
+  ["Determination", "Customer Master", "Incoterms and payment terms proposal", "BP / VOV8", "Relevant partner master data, reference documents and document controls → proposed terms."],
+  ["Determination", "Sales Document", "Partner determination", "VOPA", "Partner procedure + partner functions + master-data relationships or source rules → sold-to, ship-to, bill-to, payer and other partners."],
+  ["Determination", "Sales Document", "Text determination", "VOTXN", "Assigned text procedure + access sequence/source → header or item text."],
+  ["Determination", "Business Process", "Delivering plant determination", "VD51 / BP / MM02", "Classic automatic proposal searches customer-material information record, ship-to customer and material sales data in that priority; process variants may differ."],
+  ["Determination", "Business Process", "Shipping condition proposal", "VOV8 / BP", "Sales document type override or configured partner master data → shipping condition."],
+  ["Determination", "Business Process", "Shipping point determination", "OVL2", "Delivering plant + shipping condition + material loading group → shipping point."],
+  ["Determination", "Business Process", "Route determination", "SPRO", "Shipping point departure country/zone + destination country/zone + shipping condition + transportation group → proposed order route; delivery redetermination can add weight group."],
+  ["Determination", "Business Process", "Picking storage location determination", "SPRO", "Configured picking-location rule, commonly plant + shipping point + storage condition → storage location."],
+  ["Determination", "Business Process", "Delivery item category determination", "SPRO / OVLP", "Delivery type, material item category group, usage and higher-level item category where relevant → category for new items; reference items may copy the order category."],
+  ["Determination", "Business Process", "Billing type proposal", "VOV8 / VOFA", "Sales document type and process/copy-control setup → proposed billing type."],
+  ["Determination", "Revenue Account Determination", "Revenue G/L account determination", "VKOA", "Chart of accounts + sales organization + customer/material account assignment groups + account key, as configured → revenue or deduction G/L."],
+  ["Determination", "Revenue Account Determination", "Inventory and COGS account determination", "OBYC", "MM valuation grouping, transaction/event key, valuation class and applicable account modifiers → inventory/COGS G/L at goods movement."],
+  ["Determination", "Free Goods", "Free goods determination", "VBN1 / SPRO", "Configured free-goods procedure and valid condition record + ordered quantity → qualifying free quantity."],
+  ["Determination", "Material Determination", "Material determination", "VB11 / SPRO", "Entered material + configured substitution procedure and condition records → replacement material where valid."],
+  ["Determination", "Transfer of Requirements", "Requirements type / class determination", "SPRO", "Planning strategy or item category/MRP type fallback → requirements type, which is assigned to a requirements class."],
+  ["Determination", "Availability Check (ATP)", "Availability check scope and confirmation", "OVZ9", "Checking group + checking rule → scope; supply/demand and scheduling determine confirmed quantity/date."],
+  ["Determination", "Delivery Scheduling", "Delivery and transportation scheduling", "SPRO", "Requested delivery date, route, calendars, transit, loading and pick/pack times → schedule dates."],
+  ["Determination", "Output Determination", "Classic output determination", "NACE", "Output procedure, condition types, valid records and requirements → output proposal and transmission settings."],
+  ["Determination", "Output Determination", "S/4HANA output parameter determination", "OPD", "Applicable application and decision rules → output type, channel, receiver and form settings."],
+  ["Determination", "Credit Management", "Credit check rule determination", "SPRO", "Classic: credit control area, risk category and credit group select automatic check; SAP Credit Management uses credit segment/risk class/check rule setup."],
+  ["Determination", "Credit Management", "Credit control area / segment assignment", "SPRO", "Organizational assignments and credit management variant → applicable credit control area or segment."],
+  ["Determination", "Business Process", "Batch determination", "SPRO", "Applicable batch search strategy, selection and sorting criteria and batch availability → selected batch(es)."],
+  ["Determination", "Third-Party Sales", "Third-party procurement determination", "VOV4 / VOV5 / VOV6", "Item category and schedule line controls (commonly TAS/CS) → purchase requisition and procurement data."],
+  ["Determination", "MTO, STO & Intercompany Sales", "Intercompany billing and delivering plant selection", "SPRO", "Cross-company sales and delivery organizational setup, supplying plant and billing controls → applicable intercompany process."],
 ];
 
 // These are selected, commonly used classic IMG references, not guesses from lecture text.
@@ -127,47 +128,61 @@ const referenceMeta = {
 };
 
 const processFlows = [
-  {name:"Standard order-to-cash", steps:[
-    ["Organization & master data","OX02 / OVX5 / BP / MM01","Maintain sales area assignments, customer and material sales views."],
-    ["Order controls","VOV8 / VOV4 / VOV7 / VOV5 / VOV6","Review document, item and schedule line settings; test category determination."],
-    ["Pricing & shipping","OVKK / V/08 / VK11 / OVL2","Determine pricing procedure and shipping point and maintain condition records."],
-    ["Delivery & billing","OVLK / OVLP / VOFA / VTLA / VTFL / VKOA","Check delivery/billing controls, copy control and revenue accounts."],
-    ["Execute & validate","VA01 → VL01N → VL02N → VF01","Create order, delivery, post goods issue and invoice; review document flow and FI posting."],
-  ]},
-  {name:"Third-party sales", steps:[
-    ["Master data & procurement","MM02 / BP","Maintain suitable item category group and supplier/source prerequisites."],
-    ["Order and schedule controls","VOV4 / VOV7 / VOV5 / VOV6","Check standard TAS/CS or your configured equivalents and purchasing controls."],
-    ["Billing setup","VTFA / VKOA","Check order-related billing quantity rule, supplier invoice or approved goods receipt variant, revenue accounts."],
-    ["Execute & validate","VA01 → ME21N → MIRO → VF01","Create order and purchase requisition, convert to PO, post supplier invoice then bill, depending on configured variant."],
-  ]},
-  {name:"Individual purchase order", steps:[
-    ["Material and purchasing prerequisites","MM02 / BP","Check appropriate sales item category group and source setup."],
-    ["Procurement controls","VOV4 / VOV7 / VOV5 / VOV6","Check individual procurement item/schedule controls and sales-order stock/account assignment."],
-    ["Delivery and billing","VTLA / VTFL / VKOA","Check reference copying and revenue accounts."],
-    ["Execute & validate","VA01 → ME21N → MIGO → VL01N → VL02N → VF01","Test procurement, receipt into applicable stock, customer shipment and invoice; validate document flow."],
-  ]},
-  {name:"Consignment",steps:[
-    ["Document and item controls","VOV8 / VOV7 / VOV6 / VOV4 / VOV5","Configure fill-up, issue, pickup and return variants and verify stock movement."],
-    ["Delivery and billing","VTLA / VTFL / VKOA","Check copying, billing relevance and account determination for each variant."],
-    ["Execute fill-up and issue","VA01 / VL01N / VL02N / VF01","Fill-up typically transfers stock without billing; issue typically reduces consignment stock and bills customer."],
-    ["Execute return and pickup","VA01 / VL01N / VL02N","Validate return credit and pickup stock reversal according to process settings."],
-  ]},
-  {name:"Returns and credit memo",steps:[
-    ["Sales document and item controls","VOV8 / VOV7 / VOV6","Check returns/credit request document types and billing/delivery relevance."],
-    ["Copying and billing","VTAA / VTLA / VTFA / VTFL / VOFA","Check source reference and copy controls for the chosen process."],
-    ["Execute & validate","VA01 / VL01N / VL02N / VF01","Create return or credit memo request, process receipt where applicable, then post credit memo and review accounting."],
-  ]},
-  {name:"Intercompany sales",steps:[
-    ["Organizational prerequisites","SPRO / BP / MM02","Check selling and delivering organizational units, internal customer and material assignments."],
-    ["Order and delivery","VOV8 / VOV7 / VOV6 / OVL2","Review delivering plant, shipping point and document controls."],
-    ["Intercompany billing","VOFA / VTFL / VKOA / V/08","Check intercompany billing type, copy control, pricing and revenue accounts for the applicable variant."],
-    ["Execute & validate","VA01 → VL01N → VL02N → VF01","Test delivery and customer/intercompany billing; reconcile FI postings and document flow."],
-  ]},
-  {name:"Stock transport order",steps:[
-    ["Plants and purchasing setup","SPRO / BP / MM02","Check supplying/receiving plant assignments, purchasing data and shipping-data prerequisites."],
-    ["Purchasing and delivery","SPRO / OVLK / OVLP","Configure STO document and delivery types and relevant movement/account settings."],
-    ["Execute & validate","ME21N → VL10B → VL02N → MIGO","Test STO, delivery, goods issue and goods receipt where applicable; check stock and any intercompany invoice."],
-  ]},
+  {
+    name: "Standard order-to-cash", steps: [
+      ["Organization & master data", "OX02 / OVX5 / BP / MM01", "Maintain sales area assignments, customer and material sales views."],
+      ["Order controls", "VOV8 / VOV4 / VOV7 / VOV5 / VOV6", "Review document, item and schedule line settings; test category determination."],
+      ["Pricing & shipping", "OVKK / V/08 / VK11 / OVL2", "Determine pricing procedure and shipping point and maintain condition records."],
+      ["Delivery & billing", "OVLK / OVLP / VOFA / VTLA / VTFL / VKOA", "Check delivery/billing controls, copy control and revenue accounts."],
+      ["Execute & validate", "VA01 → VL01N → VL02N → VF01", "Create order, delivery, post goods issue and invoice; review document flow and FI posting."],
+    ]
+  },
+  {
+    name: "Third-party sales", steps: [
+      ["Master data & procurement", "MM02 / BP", "Maintain suitable item category group and supplier/source prerequisites."],
+      ["Order and schedule controls", "VOV4 / VOV7 / VOV5 / VOV6", "Check standard TAS/CS or your configured equivalents and purchasing controls."],
+      ["Billing setup", "VTFA / VKOA", "Check order-related billing quantity rule, supplier invoice or approved goods receipt variant, revenue accounts."],
+      ["Execute & validate", "VA01 → ME21N → MIRO → VF01", "Create order and purchase requisition, convert to PO, post supplier invoice then bill, depending on configured variant."],
+    ]
+  },
+  {
+    name: "Individual purchase order", steps: [
+      ["Material and purchasing prerequisites", "MM02 / BP", "Check appropriate sales item category group and source setup."],
+      ["Procurement controls", "VOV4 / VOV7 / VOV5 / VOV6", "Check individual procurement item/schedule controls and sales-order stock/account assignment."],
+      ["Delivery and billing", "VTLA / VTFL / VKOA", "Check reference copying and revenue accounts."],
+      ["Execute & validate", "VA01 → ME21N → MIGO → VL01N → VL02N → VF01", "Test procurement, receipt into applicable stock, customer shipment and invoice; validate document flow."],
+    ]
+  },
+  {
+    name: "Consignment", steps: [
+      ["Document and item controls", "VOV8 / VOV7 / VOV6 / VOV4 / VOV5", "Configure fill-up, issue, pickup and return variants and verify stock movement."],
+      ["Delivery and billing", "VTLA / VTFL / VKOA", "Check copying, billing relevance and account determination for each variant."],
+      ["Execute fill-up and issue", "VA01 / VL01N / VL02N / VF01", "Fill-up typically transfers stock without billing; issue typically reduces consignment stock and bills customer."],
+      ["Execute return and pickup", "VA01 / VL01N / VL02N", "Validate return credit and pickup stock reversal according to process settings."],
+    ]
+  },
+  {
+    name: "Returns and credit memo", steps: [
+      ["Sales document and item controls", "VOV8 / VOV7 / VOV6", "Check returns/credit request document types and billing/delivery relevance."],
+      ["Copying and billing", "VTAA / VTLA / VTFA / VTFL / VOFA", "Check source reference and copy controls for the chosen process."],
+      ["Execute & validate", "VA01 / VL01N / VL02N / VF01", "Create return or credit memo request, process receipt where applicable, then post credit memo and review accounting."],
+    ]
+  },
+  {
+    name: "Intercompany sales", steps: [
+      ["Organizational prerequisites", "SPRO / BP / MM02", "Check selling and delivering organizational units, internal customer and material assignments."],
+      ["Order and delivery", "VOV8 / VOV7 / VOV6 / OVL2", "Review delivering plant, shipping point and document controls."],
+      ["Intercompany billing", "VOFA / VTFL / VKOA / V/08", "Check intercompany billing type, copy control, pricing and revenue accounts for the applicable variant."],
+      ["Execute & validate", "VA01 → VL01N → VL02N → VF01", "Test delivery and customer/intercompany billing; reconcile FI postings and document flow."],
+    ]
+  },
+  {
+    name: "Stock transport order", steps: [
+      ["Plants and purchasing setup", "SPRO / BP / MM02", "Check supplying/receiving plant assignments, purchasing data and shipping-data prerequisites."],
+      ["Purchasing and delivery", "SPRO / OVLK / OVLP", "Configure STO document and delivery types and relevant movement/account settings."],
+      ["Execute & validate", "ME21N → VL10B → VL02N → MIGO", "Test STO, delivery, goods issue and goods receipt where applicable; check stock and any intercompany invoice."],
+    ]
+  },
 ];
 
 // Only treat text as a strong signal when it contains an SAP context or a literal IMG path.
@@ -185,9 +200,11 @@ function referenceFields(row) {
   const [table, path] = referenceMeta[title] || ["", ""];
   // Arrows in the curated determination descriptions are intentional input → output markers.
   const split = type === "Determination" ? logic.lastIndexOf("→") : -1;
-  return {type,module,title,code,logic,table,path,
-    input: split >= 0 ? logic.slice(0,split).trim() : "",
-    output: split >= 0 ? logic.slice(split+1).trim() : ""};
+  return {
+    type, module, title, code, logic, table, path,
+    input: split >= 0 ? logic.slice(0, split).trim() : "",
+    output: split >= 0 ? logic.slice(split + 1).trim() : ""
+  };
 }
 
 const configHeading = /configur|customi[sz]|\bspro\b|\bimg\b|\b(?:defin(?:e|ed|ing|ition)|assign(?:ed|ing|ment|ments)?|maintain(?:ed|ing)?)\b|settings\b|copy control|billing relevance|item category.*(?:control|determination|billing|automatic)|schedule line.*(?:control|determination)|pricing procedure.*(?:determination|control)|account determination|number range|field selection/i;
@@ -257,7 +274,7 @@ function extractSections(source) {
     const generic = /important transaction codes|configuration references|quick reference|consolidated reference|important configuration topics/i.test(segment.title);
     const configured = !segment.preamble && !excluded && !theoryHeading.test(segment.title) &&
       ((sapObject.test(segment.title) && (configHeading.test(segment.title) || determination.test(segment.title))) ||
-       /spro|img path|hands.on config/i.test(segment.title) || active.some((h) => h.configured)) && !generic;
+        /spro|img path|hands.on config/i.test(segment.title) || active.some((h) => h.configured)) && !generic;
     if (!segment.preamble) active.push({ level: segment.level, configured, excluded });
     if (excluded) continue;
 
@@ -272,7 +289,7 @@ function extractSections(source) {
         if (!block) continue;
         const pathColumn = /(?:configuration|customizing|img|spro)\s*path|\bsap table\b/i.test(block.headers.join(" "));
         const explicit = pathColumn || hasEvidence(blockText(block)) || (configured && configHeader.test(block.headers.join(" "))) ||
-          (generic && block.rows.some(row=>configField.test(row[0] || "")));
+          (generic && block.rows.some(row => configField.test(row[0] || "")));
         if (!configured && !explicit) continue;
         // In general/theory sections retain only rows backed by a configuration signal.
         // Under a specific configuration heading, keep its field tables and values together.
@@ -365,7 +382,7 @@ function uniqueEntries(lectures) {
         const rows = block.type === "table" ? block.rows : [[block.text]];
         const headers = block.type === "table" ? block.headers : [];
         for (const row of rows) {
-          const detail = headers.length ? row.map((cell,i) => headers[i] ? headers[i] + ": " + cell : cell).join(" | ") : row.join(" | ");
+          const detail = headers.length ? row.map((cell, i) => headers[i] ? headers[i] + ": " + cell : cell).join(" | ") : row.join(" | ");
           const key = JSON.stringify([headers.map(compact), row.map(compact)]);
           const existing = index.get(key);
           if (existing) {
@@ -373,16 +390,18 @@ function uniqueEntries(lectures) {
             if (!existing.topics.includes(section.title)) existing.topics.push(section.title);
             continue;
           }
-          const explicit = (pattern) => row.filter((_,i) => pattern.test(headers[i] || "")).filter(Boolean).join(" · ");
+          const explicit = (pattern) => row.filter((_, i) => pattern.test(headers[i] || "")).filter(Boolean).join(" · ");
           const codes = explicit(/^(?:t[ -]?codes?|transaction codes?|transaction)$/i) ||
-            [...new Set(row.join(" ").match(new RegExp(configCode.source,"gi")) || [])].map((x)=>x.toUpperCase()).join(" / ");
+            [...new Set(row.join(" ").match(new RegExp(configCode.source, "gi")) || [])].map((x) => x.toUpperCase()).join(" / ");
           const path = explicit(/(?:spro|img|configuration|customizing)\s*path|^path$/i) ||
-            row.filter((v)=> /SPRO\s*(?:→|>|–|:)|SAP Reference IMG\s*(?:→|>)/i.test(v)).join(" · ");
-          index.set(key,{key,topics:[section.title],detail,code:codes,
-            table:explicit(/^(?:sap |configuration |customizing )?tables?$/i),
-            path,input:explicit(/^(?:input(?: parameters?| fields?| criteria)?|key combination|determination criteria)$/i),
-            output:explicit(/^(?:output|result|determination result)$/i),
-            lectures:[lecture]});
+            row.filter((v) => /SPRO\s*(?:→|>|–|:)|SAP Reference IMG\s*(?:→|>)/i.test(v)).join(" · ");
+          index.set(key, {
+            key, topics: [section.title], detail, code: codes,
+            table: explicit(/^(?:sap |configuration |customizing )?tables?$/i),
+            path, input: explicit(/^(?:input(?: parameters?| fields?| criteria)?|key combination|determination criteria)$/i),
+            output: explicit(/^(?:output|result|determination result)$/i),
+            lectures: [lecture]
+          });
         }
       }
     }
@@ -402,12 +421,12 @@ export default function ConfigurationIndex() {
   const [expandAll, setExpandAll] = useState(false);
   const [expandVersion, setExpandVersion] = useState(0);
   const [flow, setFlow] = useState(0);
-  const changeView = (next) => { setView(next); setPage(1); setExpandAll(false); setExpandVersion(v=>v+1); };
-  const toggleSections = (open) => { setExpandAll(open); setExpandVersion(v=>v+1); };
+  const changeView = (next) => { setView(next); setPage(1); setExpandAll(false); setExpandVersion(v => v + 1); };
+  const toggleSections = (open) => { setExpandAll(open); setExpandVersion(v => v + 1); };
   const matchesModule = (module) => category === "All" || category === module ||
     (category === "Advanced SAP SD" && advancedLectureGroups.some((g) => g.label === module));
   const references = reference.filter((row) => matchesModule(row[1]) &&
-    (mode === "All" || row[0] === mode) && compact([...row,...(referenceMeta[row[2]] || [])].join(" ")).includes(compact(search)));
+    (mode === "All" || row[0] === mode) && compact([...row, ...(referenceMeta[row[2]] || [])].join(" ")).includes(compact(search)));
   const [page, setPage] = useState(1);
 
   const stats = useMemo(() => {
@@ -424,7 +443,7 @@ export default function ConfigurationIndex() {
     const query = compact(search);
     return lectures.flatMap((lecture) => {
       if (category !== "All" && category !== lecture.category &&
-          !(category === "Advanced SAP SD" && lecture.slug === "freegoods")) return [];
+        !(category === "Advanced SAP SD" && lecture.slug === "freegoods")) return [];
       const metadata = compact([lecture.label, lecture.title, lecture.category].join(" "));
       const sections = lecture.sections.flatMap((original) => {
         // Split mixed tables by row so the two filters remain meaningful.
@@ -472,34 +491,34 @@ export default function ConfigurationIndex() {
       </div>
 
       <div className="ci-view" role="group" aria-label="Index view">
-        {[["reference","Reference checklist"],["unique","Unique entries"],["lecture","Lecture-wise"],["flows","Process flows"]].map(([value,label])=>(
-          <button type="button" key={value} className={view===value?"ci-active":""} aria-pressed={view===value}
-            onClick={()=>changeView(value)}>{label}</button>
+        {[["reference", "Reference checklist"], ["unique", "Unique entries"], ["lecture", "Lecture-wise"], ["flows", "Process flows"]].map(([value, label]) => (
+          <button type="button" key={value} className={view === value ? "ci-active" : ""} aria-pressed={view === value}
+            onClick={() => changeView(value)}>{label}</button>
         ))}
       </div>
       {view !== "flows" && <>
-      <div className="ci-mode" role="group" aria-label="Filter by type">
-        {["All", "Configuration", "Determination"].map((type) => (
-          <button type="button" key={type} aria-pressed={mode === type} className={mode === type ? "ci-active" : ""}
-            onClick={() => { setMode(type); setPage(1); }}>{type === "All" ? "All topics" : type}</button>
-        ))}
-      </div>
-      <div className="qa-filters ci-filters">
-        <input type="search" aria-label="Search configuration"
-          placeholder="Search VOV7, billing relevance, SPRO, item category..."
-          value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-        <select aria-label="Filter module" value={category}
-          onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
-          <option value="All">All modules</option>
-          {Object.entries(categories).map(([key, [name]]) => key === "freegoods" ? (
-            <optgroup key={key} label="Advanced SAP SD">
-              <option value={name}>All Advanced SAP SD</option>
-              {advancedLectureGroups.map((group) => <option key={group.folder} value={group.label}>{group.label}</option>)}
-            </optgroup>
-          ) : <option key={key} value={name}>{name}</option>)}
-        </select>
-        <button type="button" onClick={() => { setSearch(""); setCategory("All"); setMode("All"); setPage(1); toggleSections(false); }}>Reset</button>
-      </div>
+        <div className="ci-mode" role="group" aria-label="Filter by type">
+          {["All", "Configuration", "Determination"].map((type) => (
+            <button type="button" key={type} aria-pressed={mode === type} className={mode === type ? "ci-active" : ""}
+              onClick={() => { setMode(type); setPage(1); }}>{type === "All" ? "All topics" : type}</button>
+          ))}
+        </div>
+        <div className="qa-filters ci-filters">
+          <input type="search" aria-label="Search configuration"
+            placeholder="Search VOV7, billing relevance, SPRO, item category..."
+            value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+          <select aria-label="Filter module" value={category}
+            onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
+            <option value="All">All modules</option>
+            {Object.entries(categories).map(([key, [name]]) => key === "freegoods" ? (
+              <optgroup key={key} label="Advanced SAP SD">
+                <option value={name}>All Advanced SAP SD</option>
+                {advancedLectureGroups.map((group) => <option key={group.folder} value={group.label}>{group.label}</option>)}
+              </optgroup>
+            ) : <option key={key} value={name}>{name}</option>)}
+          </select>
+          <button type="button" onClick={() => { setSearch(""); setCategory("All"); setMode("All"); setPage(1); toggleSections(false); }}>Reset</button>
+        </div>
 
       </>}
 
@@ -511,9 +530,9 @@ export default function ConfigurationIndex() {
             <div className="ci-table-wrap">
               <table className="ci-master"><thead><tr><th>Module / configuration</th><th>T-code / check</th><th>SAP table</th><th>SPRO path / IMG search</th><th>Input parameters</th><th>Result / purpose</th></tr></thead>
                 <tbody>{referenceVisible.map((row) => {
-                  const f=referenceFields(row);
-                  return <tr key={f.type+f.title}>
-                    <td><span className="ci-type">{f.type}</span><strong className="ci-topic">{f.title}</strong><small>{f.module}</small><button type="button" className="ci-related" onClick={()=>{setSearch(f.code.match(configCode)?.[0] || f.title); setMode("All"); setCategory("All"); changeView("unique");}}>Search lecture entries →</button></td>
+                  const f = referenceFields(row);
+                  return <tr key={f.type + f.title}>
+                    <td><span className="ci-type">{f.type}</span><strong className="ci-topic">{f.title}</strong><small>{f.module}</small><button type="button" className="ci-related" onClick={() => { setSearch(f.code.match(configCode)?.[0] || f.title); setMode("All"); setCategory("All"); changeView("unique"); }}>Search lecture entries →</button></td>
                     <td><code>{f.code}</code></td><td>{f.table || "—"}</td>
                     <td>{f.path || "Not mapped — check T-code / IMG search where applicable"}</td>
                     <td>{f.input || "—"}</td><td>{f.output || f.logic}</td>
@@ -532,12 +551,12 @@ export default function ConfigurationIndex() {
         <section className="ci-card ci-flow-panel">
           <h2>End-to-end process configuration sequences</h2>
           <p>Training checklists: validate exact document types, master data and prerequisites for your SAP release and scenario.</p>
-          <label>Business process <select value={flow} onChange={e=>setFlow(Number(e.target.value))}>
-            {processFlows.map((p,i)=><option key={p.name} value={i}>{p.name}</option>)}
+          <label>Business process <select value={flow} onChange={e => setFlow(Number(e.target.value))}>
+            {processFlows.map((p, i) => <option key={p.name} value={i}>{p.name}</option>)}
           </select></label>
           <ol className="ci-flow-steps">
-            {processFlows[flow].steps.map(([title,codes,detail],i)=>(
-              <li key={title}><b>{i+1}. {title}</b><code>{codes}</code><p>{detail}</p></li>
+            {processFlows[flow].steps.map(([title, codes, detail], i) => (
+              <li key={title}><b>{i + 1}. {title}</b><code>{codes}</code><p>{detail}</p></li>
             ))}
           </ol>
         </section>
@@ -547,13 +566,13 @@ export default function ConfigurationIndex() {
         <p className="qa-count" aria-live="polite">{unique.length} unique matching entries · {results.length} lectures</p>
         <div className="ci-table-wrap"><table className="ci-master">
           <thead><tr><th>Topic</th><th>T-code</th><th>SAP table</th><th>SPRO path</th><th>Input / result (if explicit)</th><th>Original details</th><th>Source lectures</th></tr></thead>
-          <tbody>{uniqueVisible.map(entry=>(
+          <tbody>{uniqueVisible.map(entry => (
             <tr key={entry.key}>
-              <td><strong>{entry.topics[0]}</strong>{entry.topics.length>1 && <small>{entry.topics.slice(1).join(" · ")}</small>}</td>
+              <td><strong>{entry.topics[0]}</strong>{entry.topics.length > 1 && <small>{entry.topics.slice(1).join(" · ")}</small>}</td>
               <td>{entry.code || "—"}</td><td>{entry.table || "—"}</td><td>{entry.path || "—"}</td>
               <td>{entry.input || entry.output ? <>{entry.input && <p>Input: {entry.input}</p>}{entry.output && <p>Result: {entry.output}</p>}</> : "—"}</td>
               <td>{entry.detail}</td>
-              <td><div className="ci-links">{entry.lectures.map(l=><Link key={l.id} to={l.url}>{l.label} ↗</Link>)}</div></td>
+              <td><div className="ci-links">{entry.lectures.map(l => <Link key={l.id} to={l.url}>{l.label} ↗</Link>)}</div></td>
             </tr>
           ))}</tbody>
         </table></div>
@@ -562,48 +581,48 @@ export default function ConfigurationIndex() {
       </>}
 
       {view === "lecture" && <>
-      <div className="ci-actions">
-        <button type="button" onClick={()=>toggleSections(true)}>Expand visible sections</button>
-        <button type="button" onClick={()=>toggleSections(false)}>Collapse visible sections</button>
-      </div>
-      <p className="qa-count" aria-live="polite">
-        {results.length} matching lectures · {results.reduce((n, l) => n + l.sections.length, 0)} sections
-      </p>
+        <div className="ci-actions">
+          <button type="button" onClick={() => toggleSections(true)}>Expand visible sections</button>
+          <button type="button" onClick={() => toggleSections(false)}>Collapse visible sections</button>
+        </div>
+        <p className="qa-count" aria-live="polite">
+          {results.length} matching lectures · {results.reduce((n, l) => n + l.sections.length, 0)} sections
+        </p>
 
-      <div className="ci-list">
-        {visible.map((lecture) => (
-          <article className="ci-card" key={lecture.id}>
-            <header className="ci-card-head">
-              <div>
-                <div className="ci-meta"><strong>{lecture.label}</strong><span className="qa-category">{lecture.category}</span></div>
-                <h2>{lecture.title}</h2>
+        <div className="ci-list">
+          {visible.map((lecture) => (
+            <article className="ci-card" key={lecture.id}>
+              <header className="ci-card-head">
+                <div>
+                  <div className="ci-meta"><strong>{lecture.label}</strong><span className="qa-category">{lecture.category}</span></div>
+                  <h2>{lecture.title}</h2>
+                </div>
+                <Link className="qa-btn" to={lecture.url}>View Lecture →</Link>
+              </header>
+              <div className="ci-sections">
+                {lecture.sections.map((section, i) => (
+                  <details className="ci-section" key={section.title + ":" + i + ":" + expandVersion} open={expandAll || (expandVersion === 0 && !!search.trim())}>
+                    <summary>{section.title}{isDetermination(section) && <b className="ci-det">Determination</b>}<span>{section.blocks.reduce((n, b) => n + (b.type === "table" ? b.rows.length : 1), 0)} entries</span></summary>
+                    <div className="ci-content">
+                      {section.blocks.map((block, j) => block.type === "text" ? (
+                        <p key={j}>{block.text}</p>
+                      ) : (
+                        <div className="ci-table-wrap" key={j}>
+                          <table>
+                            {block.headers.length > 0 && <thead><tr>{block.headers.map((header, k) => <th scope="col" key={k}>{header}</th>)}</tr></thead>}
+                            <tbody>{block.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c}>{cell}</td>)}</tr>)}</tbody>
+                          </table>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                ))}
               </div>
-              <Link className="qa-btn" to={lecture.url}>View Lecture →</Link>
-            </header>
-            <div className="ci-sections">
-              {lecture.sections.map((section, i) => (
-                <details className="ci-section" key={section.title + ":" + i + ":" + expandVersion} open={expandAll || (expandVersion===0 && !!search.trim())}>
-                  <summary>{section.title}{isDetermination(section) && <b className="ci-det">Determination</b>}<span>{section.blocks.reduce((n, b) => n + (b.type === "table" ? b.rows.length : 1), 0)} entries</span></summary>
-                  <div className="ci-content">
-                    {section.blocks.map((block, j) => block.type === "text" ? (
-                      <p key={j}>{block.text}</p>
-                    ) : (
-                      <div className="ci-table-wrap" key={j}>
-                        <table>
-                          {block.headers.length > 0 && <thead><tr>{block.headers.map((header, k) => <th scope="col" key={k}>{header}</th>)}</tr></thead>}
-                          <tbody>{block.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c}>{cell}</td>)}</tr>)}</tbody>
-                        </table>
-                      </div>
-                    ))}
-                  </div>
-                </details>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
+            </article>
+          ))}
+        </div>
 
-      {!results.length && <p className="qa-empty">No matching lecture sections. Try a different keyword or module; the supplementary checklist may still have relevant entries.</p>}
+        {!results.length && <p className="qa-empty">No matching lecture sections. Try a different keyword or module; the supplementary checklist may still have relevant entries.</p>}
 
       </>}
 
@@ -614,6 +633,7 @@ export default function ConfigurationIndex() {
       </nav>}
 
       <p className="ci-note">Lecture extracts are source text; stricter heuristic detection can still miss valid configurations or retain related theory. The standard checklist and process flows are supplementary, not an exhaustive or release-specific IMG inventory. SAP tables are for authorized display only; do not change business tables directly.</p>
+      <ConfigurationDependencies />
     </main>
   );
 }
