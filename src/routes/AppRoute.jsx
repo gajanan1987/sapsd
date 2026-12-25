@@ -51,6 +51,8 @@ const LectureReference = lazy(() =>
   import("../pages/lecture/reference/LectureReference")
 );
 
+import ConfigurationIndex from "../pages/lecture/ConfigurationIndex";
+
 const AppRoutes = () => {
   return (
     <Suspense fallback="Loading.....">
@@ -82,6 +84,11 @@ const AppRoutes = () => {
           <Route
             path="/lecture-qa"
             element={<LectureQA />}
+          />
+
+          <Route
+            path="/configurations"
+            element={<ConfigurationIndex />}
           />
         </Route>
 
