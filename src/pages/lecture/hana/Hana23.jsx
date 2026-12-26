@@ -29,8 +29,8 @@ const Hana23 = () => {
             📌 <strong>Terminology note:</strong> "S-Farena / Esperana" is
             S/4HANA, "a mix one / a mix three" is <code>OMX1</code> /
             <code>OMX3</code>, "VOPAN" is the partner determination T-code
-            <code>VOPA</code>, "OBT0" is the customer account group transaction
-            (<code>OBD2</code> in standard SAP), "BPRL / BPRO" is the BP role.
+            <code>VOPAN</code>, "OVT0" is the customer account group transaction
+            (<code>OVT0</code> in standard SAP), "BPRL / BPRO" is the BP role.
             The recording is noisy; unclear items are marked "as heard".
           </div>
         </div>
@@ -205,12 +205,12 @@ const Hana23 = () => {
           </div>
           <h3>C. Customer Account Group</h3>
           <div className="stepper">
-            <div className="step"><span className="tcode">OBD2</span> (heard "OBT0") → <strong>Customer Account Groups</strong> → copy standard <code>0001</code> to <code>Y001</code> → assign number range <code>Y1</code>.</div>
+            <div className="step"><span className="tcode">OVT0</span> → <strong>Customer Account Groups</strong> → copy standard <code>0001</code> to <code>Y001</code> → assign number range <code>Y1</code>.</div>
             <div className="step"><strong>Field status:</strong> make <strong>everything optional</strong> — if a field is required, change it to optional (e.g., Accounting: reconciliation account; Shipping: shipping condition; Billing: tax classification) → Save.</div>
           </div>
           <h3>D. Partner Determination and Field Attributes</h3>
           <div className="stepper">
-            <div className="step"><span className="tcode">VOPA</span> (heard "VOPAN") → <strong>Customer Master</strong> → <strong>Account Groups – Function Assignment</strong> → New Entries → account group <code>Y001</code> with the partner function(s) (heard: <code>SP</code>) → Save. This is the partner determination assignment checked in the previous class.</div>
+            <div className="step"><span className="tcode">VOPAN</span> → <strong>Customer Master</strong> → <strong>Account Groups – Function Assignment</strong> → New Entries → account group <code>Y001</code> with the partner function(SP) → Save. This is the partner determination assignment checked in the previous class.</div>
             <div className="step"><strong>Configure Field Attributes per BP Role</strong> (Business Partner → Basic Settings → Field Groupings): New Entries → BP roles <code>YLCU00</code> and <code>YLCU01</code> → Save.</div>
           </div>
           <h3>E. Direction BP to Customer</h3>
@@ -286,8 +286,8 @@ const Hana23 = () => {
               <tr><td><span className="tcode">OMX1</span></td><td>Check material ledger active and price determination for the plants</td></tr>
               <tr><td><span className="tcode">OMX3</span></td><td>Assign the material ledger type (9000) to the plants if OMX1 is not green</td></tr>
               <tr><td><span className="tcode">XDN1</span></td><td>Customer number ranges (key Y1, External checked)</td></tr>
-              <tr><td><span className="tcode">OBD2</span></td><td>Customer account groups (heard "OBT0") — copy 0001 to Y001, field status optional</td></tr>
-              <tr><td><span className="tcode">VOPA</span></td><td>Partner determination — customer master account group function assignment (heard "VOPAN")</td></tr>
+              <tr><td><span className="tcode">OVT0</span></td><td>Customer account groups (heard "OBT0") — copy 0001 to Y001, field status optional</td></tr>
+              <tr><td><span className="tcode">VOPAN</span></td><td>Partner determination — customer master account group function assignment</td></tr>
               <tr><td><span className="tcode">BP</span></td><td>Create the test BP using the role grouping</td></tr>
               <tr><td>SPRO → Enterprise Structure</td><td>Define/copy company code and plants; define sales org, channel, division, storage locations, shipping points; all assignments</td></tr>
               <tr><td>SPRO → Cross-Application Components → Master Data Synchronization / SAP Business Partner</td><td>BP activation steps and BP configuration</td></tr>
